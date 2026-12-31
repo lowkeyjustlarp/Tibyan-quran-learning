@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { tutorRequestSchema } from "@/lib/tutor/schema";
 import { TRANSLATIONS } from "@/lib/quran/sources";
+import { attemptTimeout, TUTOR_BUDGET_MS } from "@/lib/tutor/budget";
 import { SlidingWindowLimiter } from "@/lib/tutor/rateLimit";
 import { buildGroundingBlock, buildSystemInstruction, TAFSIR_CHAR_LIMIT } from "@/lib/tutor/prompt";
 
@@ -33,6 +34,19 @@ describe("rate limiter", () => {
     expect(l.check("other", 200).allowed).toBe(true);
     expect(l.check("ip", 1001).allowed).toBe(true);
   });
+});
+
+describe("model time budget", () => {
+  it("leaves time for every fallback even when each model times out", () => {
+    let left = TUTOR_BUDGET_MS;
+    for (let n = 3; n > 0; n--) {
+      const t = attemptTimeout(left, n);
+      expect(t).toBeGreaterThanOrEqual(17_000);
+      left -= t;
+    }
+    expect(left).toBeGreaterThanOrEqual(0);
+  });
+  it("never goes negative", () => expect(attemptTimeout(-5, 2)).toBe(0));
 });
 
 describe("prompts", () => {

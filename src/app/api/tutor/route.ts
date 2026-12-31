@@ -4,6 +4,7 @@ import { ApiError, GoogleGenAI } from "@google/genai";
 import { tutorRequestSchema, MAX_BODY_BYTES, type TutorResponse, type TutorSource } from "@/lib/tutor/schema";
 import { SlidingWindowLimiter, TUTOR_WINDOW_MS, tutorLimitFromEnv } from "@/lib/tutor/rateLimit";
 import { buildContextPreamble, buildGroundingBlock, buildSystemInstruction } from "@/lib/tutor/prompt";
+import { attemptTimeout, TUTOR_BUDGET_MS } from "@/lib/tutor/budget";
 import { getTafsir, getWords, parseKey } from "@/lib/server/content";
 import { TEXT_SOURCE, TAFSIRS, WORDS_SOURCE, translationInfo } from "@/lib/quran/sources";
 import { langInfo } from "@/lib/languages";
@@ -13,7 +14,7 @@ import type { SurahData } from "@/lib/quran/types";
 export const maxDuration = 60;
 
 const limiter = new SlidingWindowLimiter(tutorLimitFromEnv(), TUTOR_WINDOW_MS);
-const DEFAULT_MODELS = "gemini-3.6-flash,gemini-3.5-flash,gemini-3.5-flash-lite";
+const DEFAULT_MODELS = "gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3.5-flash";
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
@@ -40,6 +41,7 @@ async function loadSurah(n: number): Promise<SurahData> {
 }
 
 export async function POST(req: Request) {
+  const startedAt = Date.now();
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey)
     return json({ error: "The AI tutor is not configured on this server. Limited study mode is still available.", code: "not_configured" }, 503);
@@ -112,13 +114,16 @@ export async function POST(req: Request) {
 
   const ai = new GoogleGenAI({ apiKey });
   let lastError = "";
-  for (const model of models()) {
+  let busy = false;
+  const candidates = models();
+  for (const [i, model] of candidates.entries()) {
+    const timeout = AbortSignal.timeout(attemptTimeout(TUTOR_BUDGET_MS - (Date.now() - startedAt), candidates.length - i));
     try {
       const res = await ai.models.generateContent({
         model,
         contents,
         // The limit also covers the model's hidden thinking (often ~1000 tokens), so leave ample room for the answer.
-        config: { systemInstruction, temperature: 0.4, maxOutputTokens: 6000 },
+        config: { systemInstruction, temperature: 0.4, maxOutputTokens: 6000, abortSignal: timeout },
       });
       const answer = res.text?.trim();
       if (!answer) {
@@ -131,19 +136,25 @@ export async function POST(req: Request) {
       const out: TutorResponse = { answer, model, sources, notes: notes.length ? notes : undefined };
       return json(out);
     } catch (e) {
+      if (timeout.aborted) {
+        lastError = `${model} took too long`;
+        busy = true;
+        continue;
+      }
       if (e instanceof ApiError) {
         if (e.status === 404 || (e.status === 400 && /model/i.test(e.message))) {
           lastError = `Model ${model} unavailable`;
           continue; // try the next configured model
         }
-        if (e.status === 429) return json({ error: "The AI service is busy or its usage limit was reached. Please try again later.", code: "upstream_limit" }, 429, { "Retry-After": "60" });
+        // Limits and outages apply per model, so another one may still answer.
+        if (e.status === 429 || e.status >= 500) {
+          lastError = `${model} returned ${e.status}`;
+          busy = true;
+          continue;
+        }
         if (e.status === 401 || e.status === 403) {
           console.error("[tutor] Gemini rejected the API key", e.status);
           return json({ error: "The AI service rejected this server's credentials. The site owner needs to check GEMINI_API_KEY.", code: "auth" }, 502);
-        }
-        if (e.status >= 500) {
-          lastError = `Gemini error ${e.status}`;
-          continue;
         }
         console.error("[tutor] Gemini error", e.status, e.message);
         return json({ error: "The AI service could not process this request.", code: "upstream" }, 502);
@@ -153,5 +164,6 @@ export async function POST(req: Request) {
     }
   }
   console.error("[tutor] all models failed:", lastError);
+  if (busy) return json({ error: "The AI service is busy or its usage limit was reached. Please try again later.", code: "upstream_limit" }, 429, { "Retry-After": "60" });
   return json({ error: "No configured Gemini model is available right now. Check GEMINI_MODEL in the server settings.", code: "model_unavailable" }, 502);
 }

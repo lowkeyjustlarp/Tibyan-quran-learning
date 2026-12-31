@@ -137,7 +137,7 @@ Firestore uses a persistent local cache (IndexedDB, multi-tab). Writes resolve a
 2. In `.env.local` (or your host's environment) set:
    ```
    GEMINI_API_KEY=...
-   GEMINI_MODEL=gemini-3.6-flash,gemini-3.5-flash,gemini-3.5-flash-lite   # tried in order
+   GEMINI_MODEL=gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3.5-flash   # tried in order
    TUTOR_RATE_LIMIT=20                                                 # per IP per 10 min
    ```
    Check current model ids at <https://ai.google.dev/gemini-api/docs/models> and adjust `GEMINI_MODEL`.
