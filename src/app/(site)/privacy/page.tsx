@@ -19,6 +19,7 @@ export default async function Privacy() {
       <p>{t("privGuest")}</p>
       <h2>{t("privAccountsH")}</h2>
       <p>{t("privAccounts")}</p>
+      <p>{t("privGoogle")}</p>
       <h2>{t("privTutorH")}</h2>
       <p>{t("privTutor")}</p>
       <p>{t("privTutorContext")}</p>

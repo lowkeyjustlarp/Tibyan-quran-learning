@@ -6,6 +6,9 @@ import { authErrorMessage, useAuth } from "@/lib/auth";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { AccountsNotConfigured } from "@/components/auth/NotConfigured";
 import { GuestButton } from "@/components/auth/GuestButton";
+import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
+import { useAccountEntry } from "@/components/auth/useAccountEntry";
+import { Checkbox } from "@/components/controls";
 import { Button, Field, Input, Notice } from "@/components/ui";
 import { useMessages } from "@/lib/useMessages";
 import { authMessages } from "@/messages/auth";
@@ -22,13 +25,13 @@ function LoginInner() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { hasGuest, bringGuest, setBringGuest, busy, setBusy, google } = useAccountEntry(next, t.lang);
 
   useEffect(() => {
-    if (params.get("guest") === "1" && status === "signedOut") {
-      enterGuest();
-      router.replace(next);
-    } else if (status === "user" || status === "guest") router.replace(next);
+    // Guests may open this page to sign in; only the explicit guest link skips it.
+    if (params.get("guest") !== "1" || (status !== "signedOut" && status !== "guest")) return;
+    if (status === "signedOut") enterGuest();
+    router.replace(next);
   }, [status, params, enterGuest, router, next]);
 
   const submit = async (e: FormEvent) => {
@@ -45,6 +48,16 @@ function LoginInner() {
       setError(authErrorMessage(err, t.lang));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const withGoogle = async () => {
+    setError(null);
+    setInfo(null);
+    try {
+      await google();
+    } catch (err) {
+      setError((err as { code?: string })?.code === "auth/operation-not-allowed" ? t("errGoogleOff") : authErrorMessage(err, t.lang));
     }
   };
 
@@ -68,6 +81,13 @@ function LoginInner() {
         </div>
       ) : (
         <>
+          <GoogleButton onClick={withGoogle} disabled={busy} />
+          {hasGuest && (
+            <Checkbox className="mt-3 w-full rounded-lg border border-line bg-surface-2/50 p-3 text-ink" checked={bringGuest} onChange={setBringGuest}>
+              {t("bringGuestGoogle")}
+            </Checkbox>
+          )}
+          <OrDivider />
           <form onSubmit={submit} className="space-y-4" noValidate>
             <Field label={t("email")} htmlFor="email">
               <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
@@ -84,11 +104,7 @@ function LoginInner() {
               {t("forgot")}
             </button>
           </form>
-          <div className="my-6 flex items-center gap-3 text-xs text-ink-soft" aria-hidden>
-            <span className="h-px flex-1 bg-line" />
-            {t("or")}
-            <span className="h-px flex-1 bg-line" />
-          </div>
+          <OrDivider />
           <GuestButton next={next} />
         </>
       )}

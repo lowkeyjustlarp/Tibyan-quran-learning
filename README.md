@@ -83,7 +83,7 @@ To swap providers, implement `QuranTextProvider` (`src/lib/quran/client.ts`) or 
 Without Firebase, `/login` and `/signup` clearly say accounts aren't configured and offer guest mode.
 
 1. Create a project at <https://console.firebase.google.com>, add a **Web app**.
-2. **Authentication → Sign-in method →** enable **Email/Password**.
+2. **Authentication → Sign-in method →** enable **Email/Password** and **Google** (choose a support email). Both are offered on `/login` and `/signup`.
 3. **Firestore Database →** create a database (production mode).
 4. Copy `.env.example` to `.env.local` and fill the `NEXT_PUBLIC_FIREBASE_*` values from the web app config. (These are public identifiers, not secrets; security comes from the rules.)
 5. Deploy the security rules:

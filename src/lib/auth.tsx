@@ -3,9 +3,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import {
   createUserWithEmailAndPassword,
   deleteUser,
+  getAdditionalUserInfo,
+  GoogleAuthProvider,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut as fbSignOut,
   updateProfile,
 } from "firebase/auth";
@@ -29,6 +32,8 @@ interface AuthContextValue {
   enterGuest(): void;
   signUp(email: string, password: string, name: string): Promise<void>;
   signIn(email: string, password: string): Promise<void>;
+  /** Opens Google's sign-in window; creates the account on first use. */
+  signInWithGoogle(): Promise<{ isNew: boolean }>;
   resetPassword(email: string): Promise<void>;
   signOut(): Promise<void>;
   deleteAccount(): Promise<void>;
@@ -51,12 +56,15 @@ export function authErrorMessage(e: unknown, lang: string = "en"): string {
     "auth/network-request-failed": "errNetwork",
     "auth/requires-recent-login": "errRecentLogin",
     "auth/operation-not-allowed": "errNotAllowed",
+    "auth/popup-blocked": "errPopupBlocked",
+    "auth/unauthorized-domain": "errDomain",
+    "auth/account-exists-with-different-credential": "errOtherMethod",
   };
   const key = map[code];
   if (key) return msg(authMessages, lang, key);
   return e instanceof Error ? e.message : msg(authMessages, lang, "errGeneric");
 }
-type AuthErrorKey = "errInvalidEmail" | "errEmailInUse" | "errWeakPassword" | "errCredentials" | "errTooMany" | "errNetwork" | "errRecentLogin" | "errNotAllowed";
+type AuthErrorKey = "errInvalidEmail" | "errEmailInUse" | "errWeakPassword" | "errCredentials" | "errTooMany" | "errNetwork" | "errRecentLogin" | "errNotAllowed" | "errPopupBlocked" | "errDomain" | "errOtherMethod";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
@@ -97,6 +105,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signInWithEmailAndPassword(firebaseAuth(), email, password);
   }, []);
 
+  const signInWithGoogle = useCallback(async () => {
+    const provider = new GoogleAuthProvider();
+    // Always let people choose, so shared devices don't silently reuse the last Google account.
+    provider.setCustomParameters({ prompt: "select_account" });
+    const cred = await signInWithPopup(firebaseAuth(), provider);
+    return { isNew: getAdditionalUserInfo(cred)?.isNewUser ?? false };
+  }, []);
+
   const resetPassword = useCallback(async (email: string) => {
     await sendPasswordResetEmail(firebaseAuth(), email);
   }, []);
@@ -117,8 +133,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ status, user, firebaseEnabled: isFirebaseConfigured, enterGuest, signUp, signIn, resetPassword, signOut, deleteAccount }),
-    [status, user, enterGuest, signUp, signIn, resetPassword, signOut, deleteAccount],
+    () => ({ status, user, firebaseEnabled: isFirebaseConfigured, enterGuest, signUp, signIn, signInWithGoogle, resetPassword, signOut, deleteAccount }),
+    [status, user, enterGuest, signUp, signIn, signInWithGoogle, resetPassword, signOut, deleteAccount],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

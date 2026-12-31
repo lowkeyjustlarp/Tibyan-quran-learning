@@ -340,7 +340,7 @@ function DataSection() {
         close();
       }
     } catch (e) {
-      setError(authErrorMessage(e));
+      setError(authErrorMessage(e, t.lang));
     } finally {
       setBusy(false);
     }
