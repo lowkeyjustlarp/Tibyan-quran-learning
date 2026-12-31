@@ -1,0 +1,130 @@
+"use client";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createUserWithEmailAndPassword,
+  deleteUser,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signOut as fbSignOut,
+  updateProfile,
+} from "firebase/auth";
+import { firebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
+import { msg } from "@/lib/messages";
+import { uiMessages } from "@/messages/ui";
+import { authMessages } from "@/messages/auth";
+
+export type AuthStatus = "loading" | "signedOut" | "guest" | "user";
+
+export interface AuthUser {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+}
+
+interface AuthContextValue {
+  status: AuthStatus;
+  user: AuthUser | null;
+  firebaseEnabled: boolean;
+  enterGuest(): void;
+  signUp(email: string, password: string, name: string): Promise<void>;
+  signIn(email: string, password: string): Promise<void>;
+  resetPassword(email: string): Promise<void>;
+  signOut(): Promise<void>;
+  deleteAccount(): Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+const GUEST_KEY = "tibyan.session";
+
+/** Maps Firebase error codes to messages a learner can act on, in the given interface language. */
+export function authErrorMessage(e: unknown, lang: string = "en"): string {
+  const code = (e as { code?: string })?.code ?? "";
+  const map: Record<string, AuthErrorKey> = {
+    "auth/invalid-email": "errInvalidEmail",
+    "auth/email-already-in-use": "errEmailInUse",
+    "auth/weak-password": "errWeakPassword",
+    "auth/invalid-credential": "errCredentials",
+    "auth/user-not-found": "errCredentials",
+    "auth/wrong-password": "errCredentials",
+    "auth/too-many-requests": "errTooMany",
+    "auth/network-request-failed": "errNetwork",
+    "auth/requires-recent-login": "errRecentLogin",
+    "auth/operation-not-allowed": "errNotAllowed",
+  };
+  const key = map[code];
+  if (key) return msg(authMessages, lang, key);
+  return e instanceof Error ? e.message : msg(authMessages, lang, "errGeneric");
+}
+type AuthErrorKey = "errInvalidEmail" | "errEmailInUse" | "errWeakPassword" | "errCredentials" | "errTooMany" | "errNetwork" | "errRecentLogin" | "errNotAllowed";
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<AuthStatus>("loading");
+  const [user, setUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    const guest = () => (localStorage.getItem(GUEST_KEY) === "guest" ? "guest" : "signedOut");
+    if (!isFirebaseConfigured) {
+      // localStorage is only readable after mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStatus(guest());
+      return;
+    }
+    return onAuthStateChanged(firebaseAuth(), (u) => {
+      if (u) {
+        localStorage.removeItem(GUEST_KEY);
+        setUser({ uid: u.uid, email: u.email, displayName: u.displayName });
+        setStatus("user");
+      } else {
+        setUser(null);
+        setStatus(guest());
+      }
+    });
+  }, []);
+
+  const enterGuest = useCallback(() => {
+    localStorage.setItem(GUEST_KEY, "guest");
+    setStatus("guest");
+  }, []);
+
+  const signUp = useCallback(async (email: string, password: string, name: string) => {
+    const cred = await createUserWithEmailAndPassword(firebaseAuth(), email, password);
+    if (name) await updateProfile(cred.user, { displayName: name });
+    setUser({ uid: cred.user.uid, email: cred.user.email, displayName: name || null });
+  }, []);
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    await signInWithEmailAndPassword(firebaseAuth(), email, password);
+  }, []);
+
+  const resetPassword = useCallback(async (email: string) => {
+    await sendPasswordResetEmail(firebaseAuth(), email);
+  }, []);
+
+  const signOut = useCallback(async () => {
+    localStorage.removeItem(GUEST_KEY);
+    if (isFirebaseConfigured && firebaseAuth().currentUser) await fbSignOut(firebaseAuth());
+    setUser(null);
+    setStatus("signedOut");
+  }, []);
+
+  const deleteAccount = useCallback(async () => {
+    const u = firebaseAuth().currentUser;
+    if (!u) throw new Error(msg(uiMessages, document.documentElement.lang, "notSignedIn"));
+    await deleteUser(u);
+    setUser(null);
+    setStatus("signedOut");
+  }, []);
+
+  const value = useMemo(
+    () => ({ status, user, firebaseEnabled: isFirebaseConfigured, enterGuest, signUp, signIn, resetPassword, signOut, deleteAccount }),
+    [status, user, enterGuest, signUp, signIn, resetPassword, signOut, deleteAccount],
+  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
+  return ctx;
+}

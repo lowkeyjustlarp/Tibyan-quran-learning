@@ -1,26 +1,398 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─── Design tokens ─────────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --canvas: #f6f1e6;
+  --surface: #fffcf5;
+  --surface-2: #efe8d9;
+  --ink: #13241d;
+  --ink-soft: #55665d;
+  --line: #e2d8c4;
+  --line-strong: #cdbf9f;
+  --primary: #0f3d2e;
+  --primary-hover: #155040;
+  --on-primary: #f6f1e6;
+  --accent: #9a7634;
+  --accent-soft: #e9dcbc;
+  --focus: #b38a3e;
+  --danger: #a33a2c;
+  --shadow: 0 1px 2px rgb(19 36 29 / 0.05), 0 8px 24px -12px rgb(19 36 29 / 0.18);
+  /* Signature glow (gold by default) and light tone used on dark banners. */
+  --glow: #c9a961;
+  --glow-rgb: 201 169 97;
+  --glow-deep: #9a7634;
+  --glow-light: #f3e2b3;
+  --glow-hover: #d8bb78;
+  --ivory: #f6f1e6;
+  /* Fonts and background motif; themes may swap them. */
+  --ui-font: var(--font-ui), var(--font-naskh), ui-sans-serif, system-ui, sans-serif;
+  --display-font: var(--font-serif), var(--font-naskh), Georgia, serif;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23c9a961' stroke-width='0.6' opacity='0.55'%3E%3Cpath d='M40 8l9.4 22.6L72 40l-22.6 9.4L40 72l-9.4-22.6L8 40l22.6-9.4z'/%3E%3Cpath d='M17.4 17.4L40 26.8l22.6-9.4-9.4 22.6 9.4 22.6L40 53.2l-22.6 9.4 9.4-22.6z'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size: 80px 80px;
+  /* Deep tones for cinematic banners; recoloured by each palette. */
+  --hero-950: #050f0b;
+  --hero-900: #0a1b15;
+  --hero-800: #0e2a20;
+  --hero-700: #143d2f;
+  --hero-600: #1c5541;
+}
+
+.dark {
+  --canvas: #08130f;
+  --surface: #0d1c17;
+  --surface-2: #12261f;
+  --ink: #ece5d3;
+  --ink-soft: #9aab9f;
+  --line: #1d352c;
+  --line-strong: #2b4a3e;
+  --primary: #c8a75f;
+  --primary-hover: #d8bb78;
+  --on-primary: #08130f;
+  --accent: #d2b26c;
+  --accent-soft: #2a3a2a;
+  --focus: #d8bb78;
+  --danger: #e07a68;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+}
+
+/* ─── Palettes ──────────────────────────────────────────────────────────────── */
+[data-palette="midnight"] {
+  --canvas: #f2f3f7; --surface: #fcfcfe; --surface-2: #e7e9f1; --ink: #131a2e; --ink-soft: #566079;
+  --line: #dcdfea; --line-strong: #c2c7d8; --primary: #1a2550; --primary-hover: #24316a; --on-primary: #f4f2ea;
+  --accent: #9a7634; --accent-soft: #ece1c4; --focus: #b38a3e;
+  --hero-950: #05070f; --hero-900: #0a0f22; --hero-800: #111938; --hero-700: #19244d; --hero-600: #243369;
+}
+.dark[data-palette="midnight"] {
+  --canvas: #070a14; --surface: #0c1122; --surface-2: #121a31; --ink: #e8e6dd; --ink-soft: #9ba3ba;
+  --line: #1b2440; --line-strong: #2a3658; --primary: #d2b26c; --primary-hover: #e0c385; --on-primary: #070a14;
+  --accent: #d2b26c; --accent-soft: #232b40; --focus: #e0c385;
+}
+[data-palette="desert"] {
+  --canvas: #f7efe3; --surface: #fffaf2; --surface-2: #f0e3d0; --ink: #2a1a10; --ink-soft: #6e5747;
+  --line: #e7d6bf; --line-strong: #d6bf9f; --primary: #7a3a1d; --primary-hover: #8f4724; --on-primary: #fff7ec;
+  --accent: #a5672a; --accent-soft: #f1dcc0; --focus: #b8783a;
+  --hero-950: #140904; --hero-900: #22110a; --hero-800: #33190e; --hero-700: #4a2414; --hero-600: #63321c;
+}
+.dark[data-palette="desert"] {
+  --canvas: #120a06; --surface: #1b110b; --surface-2: #251710; --ink: #f1e4d2; --ink-soft: #b59d86;
+  --line: #33221a; --line-strong: #4a3326; --primary: #e0a965; --primary-hover: #ecbb7c; --on-primary: #120a06;
+  --accent: #e0a965; --accent-soft: #3a2618; --focus: #ecbb7c;
+}
+[data-palette="amethyst"] {
+  --canvas: #f5f1f5; --surface: #fdfbfd; --surface-2: #ece4ec; --ink: #22142a; --ink-soft: #66566e;
+  --line: #e3d8e4; --line-strong: #cdbcd0; --primary: #45204f; --primary-hover: #582a65; --on-primary: #f8f1f8;
+  --accent: #9a7634; --accent-soft: #ecdfc6; --focus: #b38a3e;
+  --hero-950: #0c0510; --hero-900: #170b1e; --hero-800: #22112d; --hero-700: #321a42; --hero-600: #47255c;
+}
+.dark[data-palette="amethyst"] {
+  --canvas: #0d0711; --surface: #150c1b; --surface-2: #1e1227; --ink: #eee4ef; --ink-soft: #a898ad;
+  --line: #2a1c33; --line-strong: #3d2a4a; --primary: #d2b26c; --primary-hover: #e0c385; --on-primary: #0d0711;
+  --accent: #d2b26c; --accent-soft: #2f2236; --focus: #e0c385;
+}
+
+[data-palette="ocean"] {
+  --canvas: #eef5f4; --surface: #fbfefd; --surface-2: #e0ecea; --ink: #0f2427; --ink-soft: #4f6a6d;
+  --line: #d3e3e1; --line-strong: #b5cfcc; --primary: #0d4c52; --primary-hover: #135e65; --on-primary: #f0faf9;
+  --accent: #1f8379; --accent-soft: #cfeae6; --focus: #2a9d91;
+  --hero-950: #031012; --hero-900: #06191c; --hero-800: #0a2629; --hero-700: #0d3b40; --hero-600: #125156;
+}
+.dark[data-palette="ocean"] {
+  --canvas: #051113; --surface: #0a1a1d; --surface-2: #0f2427; --ink: #e2f1ef; --ink-soft: #8fb0ad;
+  --line: #16312f; --line-strong: #22463f; --primary: #7fd1c7; --primary-hover: #9adfd6; --on-primary: #051113;
+  --accent: #7fd1c7; --accent-soft: #143331; --focus: #9adfd6;
+}
+[data-palette="rose"] {
+  --canvas: #f8f0ef; --surface: #fffaf9; --surface-2: #f1e2e0; --ink: #2b151b; --ink-soft: #725a5f;
+  --line: #ead6d4; --line-strong: #dbbcb9; --primary: #6e2a3c; --primary-hover: #84344a; --on-primary: #fff5f3;
+  --accent: #b0684f; --accent-soft: #f3d9cf; --focus: #c27b62;
+  --hero-950: #12070a; --hero-900: #1f0d13; --hero-800: #30141e; --hero-700: #4a1f2c; --hero-600: #642b3c;
+}
+.dark[data-palette="rose"] {
+  --canvas: #12080b; --surface: #1b0e13; --surface-2: #26141a; --ink: #f4e5e3; --ink-soft: #b89a9c;
+  --line: #351d25; --line-strong: #4c2a34; --primary: #e3a58f; --primary-hover: #ecbaa7; --on-primary: #12080b;
+  --accent: #e3a58f; --accent-soft: #3a1f24; --focus: #ecbaa7;
+}
+[data-palette="charcoal"] {
+  --canvas: #f2f2f1; --surface: #fcfcfb; --surface-2: #e6e6e4; --ink: #18191b; --ink-soft: #5d6066;
+  --line: #dcdcda; --line-strong: #c4c5c3; --primary: #26282b; --primary-hover: #36393d; --on-primary: #f5f5f4;
+  --accent: #6b6f76; --accent-soft: #e3e4e6; --focus: #7c8088;
+  --hero-950: #080809; --hero-900: #111214; --hero-800: #1a1b1e; --hero-700: #26282b; --hero-600: #34373b;
+}
+.dark[data-palette="charcoal"] {
+  --canvas: #0b0b0c; --surface: #131416; --surface-2: #1b1c1f; --ink: #ececec; --ink-soft: #9c9fa5;
+  --line: #26282b; --line-strong: #36393d; --primary: #c9ccd1; --primary-hover: #dcdee2; --on-primary: #0b0b0c;
+  --accent: #c9ccd1; --accent-soft: #24262a; --focus: #dcdee2;
+}
+[data-palette="sunrise"] {
+  --canvas: #f7f1ea; --surface: #fffbf6; --surface-2: #efe4d8; --ink: #1a1f2e; --ink-soft: #5e6373;
+  --line: #e6dacc; --line-strong: #d4c3ae; --primary: #1d2a4a; --primary-hover: #26365e; --on-primary: #fff6ee;
+  --accent: #c8692a; --accent-soft: #f7dcc4; --focus: #d97a3a;
+  --hero-950: #070a14; --hero-900: #0d1324; --hero-800: #141c35; --hero-700: #1d2a4a; --hero-600: #2a3a63;
+}
+.dark[data-palette="sunrise"] {
+  --canvas: #080b15; --surface: #0e1322; --surface-2: #151b2f; --ink: #f2e9df; --ink-soft: #a7a6ad;
+  --line: #1e2640; --line-strong: #2d3756; --primary: #f0a35e; --primary-hover: #f5b77d; --on-primary: #080b15;
+  --accent: #f0a35e; --accent-soft: #2d2320; --focus: #f5b77d;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+
+  --color-forest-950: var(--hero-950);
+  --color-forest-900: var(--hero-900);
+  --color-forest-800: var(--hero-800);
+  --color-forest-700: var(--hero-700);
+  --color-forest-600: var(--hero-600);
+  --color-ivory: var(--ivory);
+  --color-gold: var(--glow);
+  --color-gold-deep: var(--glow-deep);
+
+  --font-sans: var(--ui-font);
+  --font-display: var(--display-font);
+  --font-mono: var(--font-code), ui-monospace, monospace;
+  --font-quran: var(--font-amiri-quran), "Amiri", "Scheherazade New", serif;
+  --font-arabic: var(--font-amiri), "Scheherazade New", serif;
+
+  --shadow-soft: var(--shadow);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ─── Base ──────────────────────────────────────────────────────────────────── */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.quran {
+  font-family: var(--font-quran);
+  direction: rtl;
+  line-height: 2.15;
+  font-feature-settings: "calt", "liga";
+  word-spacing: 0.08em;
+}
+
+/* Text tagged with a left-to-right language stays LTR inside an RTL interface. */
+:where([lang]:not([lang="ar"]):not([lang="ur"]):not(html)) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Right-to-left translations and interface text (Urdu, Arabic) — never the Quran text itself, which has its own font. */
+:is([lang="ur"], [lang="ar"]):not(html):not(.quran):not(.arabic) {
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-family: var(--font-naskh), var(--font-sans);
+  line-height: 1.9;
+}
+
+.arabic {
+  font-family: var(--font-arabic);
+  direction: rtl;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--primary);
+  color: var(--on-primary);
+  transition: top 0.2s;
+}
+.skip-link .skip-l { display: none; }
+html[lang="id"] .skip-link .skip-en { display: none; }
+html[lang="id"] .skip-link .skip-id { display: inline; }
+html[lang="ar"] .skip-link .skip-en { display: none; }
+html[lang="ar"] .skip-link .skip-ar { display: inline; }
+html[lang="ur"] .skip-link .skip-en { display: none; }
+html[lang="ur"] .skip-link .skip-ur { display: inline; }
+html[lang="tr"] .skip-link .skip-en { display: none; }
+html[lang="tr"] .skip-link .skip-tr { display: inline; }
+html[lang="ms"] .skip-link .skip-en { display: none; }
+html[lang="ms"] .skip-link .skip-ms { display: inline; }
+html[lang="fr"] .skip-link .skip-en { display: none; }
+html[lang="fr"] .skip-link .skip-fr { display: inline; }
+html[lang="es"] .skip-link .skip-en { display: none; }
+html[lang="es"] .skip-link .skip-es { display: inline; }
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Restrained eight-point geometric pattern used as a texture. */
+.pattern-girih {
+  background-image: var(--pattern);
+  background-size: var(--pattern-size);
+}
+
+/* Film grain — subtle cinematic texture. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* Animated film grain is reserved for the landing hero; elsewhere it stays still (cheaper to paint). */
+.grain-live::after { animation: grain 1.2s steps(6) infinite; }
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ─── Cinematic motion ──────────────────────────────────────────────────────── */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(28px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes letterbox {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0); }
+}
+@keyframes slow-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -4%, 0) scale(1.08); }
+}
+@keyframes sweep {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes mask-reveal {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.animate-rise { animation: rise 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+.animate-fade { animation: fade 1.6s ease both; }
+.animate-slow-spin { animation: slow-spin 140s linear infinite; }
+.animate-drift { animation: drift 18s ease-in-out infinite; }
+.animate-mask { animation: mask-reveal 2.2s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.toast-in { animation: toast-in 0.25s ease both; }
+@keyframes cinema-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.page-in { animation: page-in 0.6s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+.tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--go, 0);
+  transition: opacity 0.3s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.14), transparent 55%);
+}
+@keyframes loader-spin { to { transform: rotate(360deg); } }
+@keyframes loader-draw { 0% { stroke-dashoffset: 1; } 50% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+@keyframes loader-pulse { 0%, 100% { opacity: 0.35; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.05); } }
+@keyframes loader-letter { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.cinema-in { animation: cinema-in 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+.letterbox-top, .letterbox-bottom { animation: letterbox 1.6s cubic-bezier(0.7, 0, 0.2, 1) 0.2s both; }
+.letterbox-top { transform-origin: top; }
+.letterbox-bottom { transform-origin: bottom; }
+.draw-path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 4s ease-out 0.6s forwards; }
+
+.gold-sheen {
+  background: linear-gradient(100deg, var(--glow-deep) 20%, var(--glow-light) 40%, var(--glow) 55%, var(--glow-deep) 80%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sweep 9s linear infinite;
+}
+
+/* Scroll reveal — toggled by <Reveal>. */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 1s cubic-bezier(0.2, 0.7, 0.1, 1), transform 1s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.hide-recall {
+  filter: blur(9px);
+  user-select: none;
+  transition: filter 0.35s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+  .grain::after { display: none; }
+}
+/* Same, when the learner turns on "Reduce motion" in Settings. */
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+html.reduce-motion .reveal { opacity: 1; transform: none; }
+html.reduce-motion .grain::after { display: none; }
+
+/* Thin, unobtrusive scrollbars. */
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }

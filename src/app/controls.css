@@ -1,0 +1,202 @@
+/*
+ * Cinematic control styling. Everything reads theme variables (--glow, --accent…)
+ * so all 13 themes restyle the controls automatically. Motion is disabled by
+ * the prefers-reduced-motion rule in globals.css.
+ */
+
+/* ─── Fields: soft glow on focus ─────────────────────────────────────────── */
+.cine-field {
+  caret-color: var(--accent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+}
+.cine-field:hover:not(:disabled) { border-color: color-mix(in oklab, var(--accent) 45%, var(--line-strong)); }
+.cine-field:focus,
+.cine-select.is-open,
+.cine-number:focus-within {
+  box-shadow: 0 0 0 3px rgb(var(--glow-rgb) / 0.16), 0 10px 30px -14px rgb(var(--glow-rgb) / 0.55);
+}
+input[type="date"].cine-field,
+input[type="time"].cine-field { color-scheme: light; }
+.dark input[type="date"].cine-field,
+.dark input[type="time"].cine-field { color-scheme: dark; }
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.6; transition: opacity 0.2s; }
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+/* Number fields: hide native spinners (custom −/+ buttons instead). */
+.cine-number input::-webkit-outer-spin-button,
+.cine-number input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cine-number input { -moz-appearance: textfield; appearance: textfield; }
+
+/* ─── Dropdown ───────────────────────────────────────────────────────────── */
+@keyframes dropdown-in {
+  from { opacity: 0; transform: scaleY(0.92) translateY(-4px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes option-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.cine-dropdown {
+  animation: dropdown-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(var(--glow-rgb) / 0.08), 0 0 40px -10px rgb(var(--glow-rgb) / 0.25);
+}
+.cine-dropdown::before {
+  content: "";
+  position: sticky;
+  display: block;
+  top: -6px;
+  height: 1px;
+  margin: -6px -6px 5px;
+  background: linear-gradient(90deg, transparent, var(--glow), transparent);
+  opacity: 0.7;
+}
+.cine-option { animation: option-in 0.3s ease both; }
+
+/* ─── Switch ─────────────────────────────────────────────────────────────── */
+.cine-switch.is-on {
+  background: linear-gradient(90deg, var(--glow-deep), var(--glow));
+  box-shadow: 0 0 18px -2px rgb(var(--glow-rgb) / 0.6), inset 0 1px 2px rgb(0 0 0 / 0.2);
+}
+.cine-switch-thumb {
+  transition: inset-inline-start 0.45s cubic-bezier(0.5, 1.7, 0.4, 1), width 0.2s ease, transform 0.2s;
+}
+label:active .cine-switch-thumb { width: 22px; }
+
+/* ─── Checkbox ───────────────────────────────────────────────────────────── */
+.cine-check.is-on {
+  background: linear-gradient(135deg, var(--glow), var(--glow-deep));
+  color: var(--hero-950);
+  box-shadow: 0 0 14px -2px rgb(var(--glow-rgb) / 0.65);
+  transform: scale(1.04);
+}
+.cine-check-path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.35s cubic-bezier(0.65, 0, 0.35, 1) 0.05s; }
+.cine-check.is-on .cine-check-path { stroke-dashoffset: 0; }
+
+/* ─── Slider ─────────────────────────────────────────────────────────────── */
+.cine-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.cine-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--glow-deep), var(--glow) var(--fill), var(--surface-2) var(--fill));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.15);
+}
+.cine-range::-moz-range-track { height: 6px; border-radius: 999px; background: var(--surface-2); }
+.cine-range::-moz-range-progress { height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--glow-deep), var(--glow)); }
+.cine-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fff 0 30%, var(--glow) 32% 100%);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px rgb(var(--glow-rgb) / 0.5), 0 0 16px rgb(var(--glow-rgb) / 0.7);
+  transition: transform 0.2s cubic-bezier(0.5, 1.7, 0.4, 1);
+}
+.cine-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fff 0 30%, var(--glow) 32% 100%);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px rgb(var(--glow-rgb) / 0.5), 0 0 16px rgb(var(--glow-rgb) / 0.7);
+}
+.cine-range:active::-webkit-slider-thumb,
+.cine-range:focus-visible::-webkit-slider-thumb { transform: scale(1.25); }
+.cine-range:focus-visible { outline: none; }
+.cine-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgb(var(--glow-rgb) / 0.3), 0 0 16px rgb(var(--glow-rgb) / 0.7); }
+.cine-slider-bubble { opacity: 0; transform: translate(-50%, 4px) scale(0.9); transition: opacity 0.2s, transform 0.25s cubic-bezier(0.5, 1.7, 0.4, 1); }
+[dir="rtl"] .cine-slider-bubble { transform: translate(50%, 4px) scale(0.9); }
+.cine-slider:hover .cine-slider-bubble,
+.cine-slider:focus-within .cine-slider-bubble { opacity: 1; transform: translate(-50%, 0) scale(1); }
+[dir="rtl"] .cine-slider:hover .cine-slider-bubble,
+[dir="rtl"] .cine-slider:focus-within .cine-slider-bubble { transform: translate(50%, 0) scale(1); }
+[dir="rtl"] .cine-range { direction: rtl; }
+[dir="rtl"] .cine-range::-webkit-slider-runnable-track {
+  background: linear-gradient(270deg, var(--glow-deep), var(--glow) var(--fill), var(--surface-2) var(--fill));
+}
+
+/* ─── Sliding segment pill ───────────────────────────────────────────────── */
+.seg-pill { transition: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1), width 0.35s ease, height 0.35s ease, opacity 0.2s; }
+
+/* ─── Buttons: light sweep on hover ──────────────────────────────────────── */
+.btn-fx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+.btn-fx:hover::after { transform: translateX(120%); }
+
+/* ─── Cards: spotlight that follows the cursor ───────────────────────────── */
+[data-spot] { position: relative; }
+[data-spot]::before,
+[data-spot]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+[data-spot]::before {
+  background: radial-gradient(420px circle at var(--sx, 50%) var(--sy, 50%), rgb(var(--glow-rgb) / 0.07), transparent 45%);
+}
+[data-spot]::after {
+  padding: 1px;
+  background: radial-gradient(300px circle at var(--sx, 50%) var(--sy, 50%), rgb(var(--glow-rgb) / 0.55), transparent 45%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+[data-spot]:hover::before,
+[data-spot]:hover::after { opacity: 1; }
+@media (hover: none) {
+  [data-spot]::before, [data-spot]::after { display: none; }
+}
+
+/* ─── Dialog ─────────────────────────────────────────────────────────────── */
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(24px) rotateX(10deg) scale(0.96); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.overlay-in { animation: overlay-in 0.3s ease both; }
+.dialog-in { animation: dialog-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: center bottom; }
+
+/* ─── Progress bars: travelling light ────────────────────────────────────── */
+@keyframes progress-shine { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  animation: progress-shine 2.8s ease-in-out 3;
+}
+
+/* ─── Toasts: countdown line ─────────────────────────────────────────────── */
+@keyframes toast-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.toast-timer { transform-origin: left; animation: toast-timer linear forwards; }
+[dir="rtl"] .toast-timer { transform-origin: right; }
+
+/* ─── Any remaining native checkbox/radio follows the theme ─────────────── */
+input[type="checkbox"]:not(.sr-only),
+input[type="radio"]:not(.sr-only) { accent-color: var(--accent); }
+
+/* ─── Skeletons: gentle pulse, skipped when motion is reduced ───────────── */
+@keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.skeleton { animation: skeleton-pulse 1.6s ease-in-out infinite; }

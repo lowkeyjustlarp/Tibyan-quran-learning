@@ -1,0 +1,66 @@
+{
+  "provider": {
+    "name": "AlQuran Cloud API",
+    "url": "https://alquran.cloud/api"
+  },
+  "text": {
+    "edition": "quran-uthmani",
+    "name": "Uthmani script (Hafs ʿan ʿĀṣim)",
+    "origin": "Tanzil Project",
+    "url": "https://tanzil.net",
+    "license": "Tanzil Quran Text License (CC BY 3.0) — verbatim copying permitted with attribution; text must not be changed."
+  },
+  "searchText": {
+    "edition": "quran-simple-clean",
+    "origin": "Tanzil Project",
+    "purpose": "Search only (simple script, no diacritics)"
+  },
+  "transliteration": {
+    "edition": "en.transliteration",
+    "name": "English transliteration (Tanzil)"
+  },
+  "translations": [
+    {
+      "id": "en.sahih",
+      "name": "Saheeh International",
+      "language": "en"
+    },
+    {
+      "id": "id.indonesian",
+      "name": "Kementerian Agama Republik Indonesia",
+      "language": "id"
+    },
+    {
+      "id": "ur.jalandhry",
+      "name": "Fateh Muhammad Jalandhry",
+      "language": "ur"
+    },
+    {
+      "id": "tr.diyanet",
+      "name": "Diyanet İşleri Başkanlığı",
+      "language": "tr"
+    },
+    {
+      "id": "ms.basmeih",
+      "name": "Abdullah Muhammad Basmeih",
+      "language": "ms"
+    },
+    {
+      "id": "fr.hamidullah",
+      "name": "Muhammad Hamidullah",
+      "language": "fr"
+    },
+    {
+      "id": "es.cortes",
+      "name": "Julio Cortés",
+      "language": "es"
+    },
+    {
+      "id": "en.pickthall",
+      "name": "Mohammed Marmaduke William Pickthall",
+      "language": "en"
+    }
+  ],
+  "fetchedAt": "2026-12-20T11:41:10.422Z",
+  "ayahCount": 6236
+}

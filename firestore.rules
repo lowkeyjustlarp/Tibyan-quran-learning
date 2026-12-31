@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// TIBYAN — every learner's data lives under /users/{uid} and only that signed-in
+// learner may read or write it. There are no shared or public collections yet;
+// future study circles / teacher groups should get their own top-level
+// collections with explicit membership checks rather than loosening these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function smallString(field, max) {
+      return !(field in request.resource.data) || (request.resource.data[field] is string && request.resource.data[field].size() <= max);
+    }
+
+    // Profile & preferences
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['prefs', 'createdAt', 'updatedAt'])
+        && request.resource.data.prefs is map;
+
+      // Private learning records
+      match /{collection}/{docId} {
+        allow read, delete: if isOwner(uid) && collection in [
+          'passages', 'reviews', 'bookmarks', 'vocab', 'vocabLists', 'journal',
+          'pathProgress', 'customPaths', 'sessions', 'goals', 'tutorChats', 'mistakes'
+        ];
+        allow create, update: if isOwner(uid)
+          && collection in [
+            'passages', 'reviews', 'bookmarks', 'vocab', 'vocabLists', 'journal',
+            'pathProgress', 'customPaths', 'sessions', 'goals', 'tutorChats', 'mistakes'
+          ]
+          && request.resource.data.id == docId
+          && smallString('title', 300)
+          && smallString('body', 50000)
+          && smallString('note', 5000)
+          && smallString('name', 200)
+          && (!('messages' in request.resource.data) || request.resource.data.messages.size() <= 200);
+      }
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

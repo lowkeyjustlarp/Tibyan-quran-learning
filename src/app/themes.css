@@ -1,0 +1,101 @@
+/*
+ * Modern themes. Unlike the heritage palettes in globals.css, these also swap
+ * the fonts, the signature glow colour and the background motif.
+ * Each theme defines shared tokens on [data-palette], light colours on the same
+ * selector, and dark colours on .dark[data-palette].
+ */
+
+/* ─── Terminal: coder green-on-black, monospace everything ──────────────── */
+[data-palette="terminal"] {
+  --ui-font: var(--font-code), var(--font-naskh), ui-monospace, monospace;
+  --display-font: var(--font-code), var(--font-naskh), ui-monospace, monospace;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%233ddc84' stroke-width='0.6' opacity='0.5'/%3E%3C/svg%3E");
+  --pattern-size: 32px 32px;
+  --glow: #3ddc84; --glow-rgb: 61 220 132; --glow-deep: #1f9d57; --glow-light: #b6ffd2; --glow-hover: #6cf0a6; --ivory: #d7f5df;
+  --hero-950: #030604; --hero-900: #070c08; --hero-800: #0c140e; --hero-700: #122017; --hero-600: #1a3022;
+  --canvas: #f3f7f3; --surface: #ffffff; --surface-2: #e5ede6; --ink: #0d1f14; --ink-soft: #4f6655;
+  --line: #d3e0d5; --line-strong: #b4c8b8; --primary: #0f7a3e; --primary-hover: #13924b; --on-primary: #f3fff7;
+  --accent: #0f7a3e; --accent-soft: #d3f0de; --focus: #13924b;
+}
+.dark[data-palette="terminal"] {
+  --canvas: #0a0e0b; --surface: #0f1511; --surface-2: #151d17; --ink: #d7f5df; --ink-soft: #7fa58b;
+  --line: #1c2a20; --line-strong: #2a3d2f; --primary: #3ddc84; --primary-hover: #5ef09c; --on-primary: #04120a;
+  --accent: #3ddc84; --accent-soft: #12301d; --focus: #5ef09c;
+}
+[data-palette="terminal"] .grain::after {
+  opacity: 0.08;
+  background-image: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.55) 0 1px, transparent 1px 3px);
+  animation: none;
+}
+[data-palette="terminal"] .gold-sheen { text-shadow: 0 0 28px rgb(61 220 132 / 0.35); }
+
+/* ─── Neon: synthwave magenta and cyan ─────────────────────────────────── */
+[data-palette="neon"] {
+  --ui-font: var(--font-grotesk), var(--font-naskh), ui-sans-serif, system-ui, sans-serif;
+  --display-font: var(--font-grotesk), var(--font-naskh), ui-sans-serif, system-ui, sans-serif;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 0H0V48' fill='none' stroke='%23ff3ea5' stroke-width='0.7' opacity='0.6'/%3E%3Ccircle cx='0' cy='0' r='1.6' fill='%2322e1ff'/%3E%3C/svg%3E");
+  --pattern-size: 48px 48px;
+  --glow: #ff3ea5; --glow-rgb: 255 62 165; --glow-deep: #c21d78; --glow-light: #7ff3ff; --glow-hover: #ff6cbc; --ivory: #f3e9ff;
+  --hero-950: #06030d; --hero-900: #0e0820; --hero-800: #170d33; --hero-700: #24124d; --hero-600: #341a6b;
+  --canvas: #f7f3ff; --surface: #ffffff; --surface-2: #ece4fb; --ink: #1a1030; --ink-soft: #62577e;
+  --line: #e0d6f3; --line-strong: #c9bbe6; --primary: #c2187a; --primary-hover: #d92a8d; --on-primary: #fff4fa;
+  --accent: #0891b2; --accent-soft: #d5f3fa; --focus: #c2187a;
+}
+.dark[data-palette="neon"] {
+  --canvas: #0b0716; --surface: #120b22; --surface-2: #1a1030; --ink: #f3e9ff; --ink-soft: #a597c4;
+  --line: #251a40; --line-strong: #35265a; --primary: #ff3ea5; --primary-hover: #ff6cbc; --on-primary: #12051c;
+  --accent: #22e1ff; --accent-soft: #14263a; --focus: #22e1ff;
+}
+[data-palette="neon"] .gold-sheen { filter: drop-shadow(0 0 18px rgb(255 62 165 / 0.6)); }
+
+/* ─── Paper: newsprint black, white and red ────────────────────────────── */
+[data-palette="paper"] {
+  --ui-font: var(--font-serif), var(--font-naskh), Georgia, serif;
+  --display-font: var(--font-serif), var(--font-naskh), Georgia, serif;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 10L10 0' stroke='%23888' stroke-width='0.5' opacity='0.5'/%3E%3C/svg%3E");
+  --pattern-size: 10px 10px;
+  --glow: #e5534b; --glow-rgb: 229 83 75; --glow-deep: #b3261e; --glow-light: #ffb3ad; --glow-hover: #ee7068; --ivory: #f3f1ea;
+  --hero-950: #0d0d0d; --hero-900: #161616; --hero-800: #1f1f1f; --hero-700: #2b2b2b; --hero-600: #3a3a3a;
+  --canvas: #f3f1ea; --surface: #fbfaf6; --surface-2: #e9e6dc; --ink: #111111; --ink-soft: #555249;
+  --line: #d9d5c8; --line-strong: #bdb8a8; --primary: #111111; --primary-hover: #333333; --on-primary: #fbfaf6;
+  --accent: #b3261e; --accent-soft: #f1dcd8; --focus: #b3261e;
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.08);
+}
+.dark[data-palette="paper"] {
+  --canvas: #111110; --surface: #1a1a19; --surface-2: #232321; --ink: #eeeae0; --ink-soft: #a29e93;
+  --line: #2e2e2b; --line-strong: #44443f; --primary: #eeeae0; --primary-hover: #ffffff; --on-primary: #111110;
+  --accent: #e5534b; --accent-soft: #3a1e1c; --focus: #e5534b;
+}
+
+/* ─── Sakura: soft pink and mint pastel ────────────────────────────────── */
+[data-palette="sakura"] {
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='1.6' fill='%23f08fb0' opacity='0.7'/%3E%3C/svg%3E");
+  --pattern-size: 28px 28px;
+  --glow: #f08fb0; --glow-rgb: 240 143 176; --glow-deep: #d9668f; --glow-light: #ffe0ea; --glow-hover: #f6a9c2; --ivory: #fff3f7;
+  --hero-950: #2a1520; --hero-900: #3a1d2c; --hero-800: #4d2639; --hero-700: #66334c; --hero-600: #804060;
+  --canvas: #fdf6f8; --surface: #ffffff; --surface-2: #f8e8ee; --ink: #3a2530; --ink-soft: #8a6f7b;
+  --line: #f0dbe3; --line-strong: #e3c2cf; --primary: #d9668f; --primary-hover: #c95580; --on-primary: #ffffff;
+  --accent: #3f9c88; --accent-soft: #dcf1ec; --focus: #d9668f;
+}
+.dark[data-palette="sakura"] {
+  --canvas: #1a1016; --surface: #22151d; --surface-2: #2c1b25; --ink: #fbe7ee; --ink-soft: #c09aab;
+  --line: #3a2430; --line-strong: #523345; --primary: #f08fb0; --primary-hover: #f6a9c2; --on-primary: #1a1016;
+  --accent: #7fd1bd; --accent-soft: #1d3a33; --focus: #f6a9c2;
+}
+
+/* ─── Arctic: cool polar blues and frost ───────────────────────────────── */
+[data-palette="arctic"] {
+  --display-font: var(--font-grotesk), var(--font-naskh), ui-sans-serif, system-ui, sans-serif;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 4v32M4 20h32M8.7 8.7l22.6 22.6M31.3 8.7L8.7 31.3' stroke='%2388c0d0' stroke-width='0.5' opacity='0.45'/%3E%3C/svg%3E");
+  --pattern-size: 40px 40px;
+  --glow: #88c0d0; --glow-rgb: 136 192 208; --glow-deep: #5e81ac; --glow-light: #e5f4f8; --glow-hover: #a3d2df; --ivory: #eceff4;
+  --hero-950: #161a20; --hero-900: #1c2129; --hero-800: #232a34; --hero-700: #2e3744; --hero-600: #3b4656;
+  --canvas: #eceff4; --surface: #f8f9fb; --surface-2: #e2e7ef; --ink: #2e3440; --ink-soft: #5f6b7d;
+  --line: #d8dee9; --line-strong: #c0c9d8; --primary: #5e81ac; --primary-hover: #6d8fba; --on-primary: #f8f9fb;
+  --accent: #4c8a9b; --accent-soft: #d6e7ec; --focus: #5e81ac;
+}
+.dark[data-palette="arctic"] {
+  --canvas: #1f242d; --surface: #252b35; --surface-2: #2c333e; --ink: #e5e9f0; --ink-soft: #9aa5b8;
+  --line: #343c49; --line-strong: #434c5e; --primary: #88c0d0; --primary-hover: #9fd0dd; --on-primary: #1f242d;
+  --accent: #81a1c1; --accent-soft: #2e3a4a; --focus: #9fd0dd;
+}
