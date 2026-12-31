@@ -16,7 +16,7 @@ export default function SignupPage() {
   const t = useMessages(authMessages);
   const { lang } = t;
   const { firebaseEnabled, signUp } = useAuth();
-  const { hasGuest, bringGuest, setBringGuest, busy, setBusy, setImportChoice, google, waiting } = useAccountEntry("/dashboard", lang);
+  const { hasGuest, bringGuest, setBringGuest, busy, setBusy, setImportChoice, google, googleHelper, waiting } = useAccountEntry("/dashboard", lang);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -43,15 +43,6 @@ export default function SignupPage() {
     }
   };
 
-  const withGoogle = async () => {
-    setErrors({});
-    try {
-      await google();
-    } catch (err) {
-      setErrors({ google: (err as { code?: string })?.code === "auth/operation-not-allowed" ? t("errGoogleOff") : authErrorMessage(err, lang) });
-    }
-  };
-
   return (
     <AuthFrame title={t("signupTitle")} subtitle={t("signupSub")}>
       {!firebaseEnabled ? (
@@ -61,17 +52,7 @@ export default function SignupPage() {
         </div>
       ) : (
         <>
-          <GoogleButton onClick={withGoogle} disabled={busy} />
-          {waiting && (
-            <p role="status" className="mt-3 text-center text-xs leading-relaxed text-ink-soft">
-              {t("googleWaiting")}
-            </p>
-          )}
-          {errors.google && (
-            <div className="mt-3">
-              <Notice tone="error">{errors.google}</Notice>
-            </div>
-          )}
+          <GoogleButton google={google} helper={googleHelper} waiting={waiting} disabled={busy} />
           <OrDivider />
           <form onSubmit={submit} className="space-y-4" noValidate>
             <Field label={t("nameLabel")} htmlFor="name" error={errors.name} hint={t("nameHint")}>

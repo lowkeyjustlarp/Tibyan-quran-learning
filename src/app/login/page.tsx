@@ -24,7 +24,7 @@ function LoginInner() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  const { hasGuest, bringGuest, setBringGuest, busy, setBusy, google, waiting } = useAccountEntry(next, t.lang);
+  const { hasGuest, bringGuest, setBringGuest, busy, setBusy, google, googleHelper, waiting } = useAccountEntry(next, t.lang);
 
   useEffect(() => {
     // Guests may open this page to sign in; only the explicit guest link skips it.
@@ -50,16 +50,6 @@ function LoginInner() {
     }
   };
 
-  const withGoogle = async () => {
-    setError(null);
-    setInfo(null);
-    try {
-      await google();
-    } catch (err) {
-      setError((err as { code?: string })?.code === "auth/operation-not-allowed" ? t("errGoogleOff") : authErrorMessage(err, t.lang));
-    }
-  };
-
   const forgot = async () => {
     setError(null);
     if (!/^\S+@\S+\.\S+$/.test(email)) return setError(t("forgotNeedEmail"));
@@ -80,12 +70,7 @@ function LoginInner() {
         </div>
       ) : (
         <>
-          <GoogleButton onClick={withGoogle} disabled={busy} />
-          {waiting && (
-            <p role="status" className="mt-3 text-center text-xs leading-relaxed text-ink-soft">
-              {t("googleWaiting")}
-            </p>
-          )}
+          <GoogleButton google={google} helper={googleHelper} waiting={waiting} disabled={busy} />
           {hasGuest && (
             <Checkbox className="mt-3 w-full rounded-lg border border-line bg-surface-2/50 p-3 text-ink" checked={bringGuest} onChange={setBringGuest}>
               {t("bringGuestGoogle")}

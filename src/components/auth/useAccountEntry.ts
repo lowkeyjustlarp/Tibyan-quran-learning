@@ -1,11 +1,14 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useUserData } from "@/lib/data/UserDataProvider";
 import { useToast } from "@/components/Toast";
 import { msg } from "@/lib/messages";
 import { authMessages } from "@/messages/auth";
+
+export type GoogleHelper = "loading" | "ready" | "failed";
+const GOOGLE_HELPER_MS = 15000;
 
 /**
  * Shared by sign-in and sign-up: sends a signed-in learner to `next`, first moving
@@ -14,7 +17,7 @@ import { authMessages } from "@/messages/auth";
 export function useAccountEntry(next: string, lang: string) {
   const router = useRouter();
   const toast = useToast();
-  const { status, signInWithGoogle } = useAuth();
+  const { status, firebaseEnabled, prepareGoogle, signInWithGoogle } = useAuth();
   const { status: dataStatus, storeKind, guestHasData, importGuestData } = useUserData();
   const [hasGuest, setHasGuest] = useState(false);
   const [bringGuest, setBringGuest] = useState(true);
@@ -25,6 +28,24 @@ export function useAccountEntry(next: string, lang: string) {
   /** The Google window is open. The page stays usable: that window may be hidden or already gone. */
   const [waiting, setWaiting] = useState(false);
   const attempt = useRef(0);
+  const [googleHelper, setGoogleHelper] = useState<GoogleHelper>("loading");
+
+  const loadGoogle = useCallback(async () => {
+    try {
+      await Promise.race([prepareGoogle(), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), GOOGLE_HELPER_MS))]);
+      setGoogleHelper("ready");
+    } catch {
+      setGoogleHelper("failed");
+      throw Object.assign(new Error("Google sign-in helper did not load"), { code: "auth/internal-error" });
+    }
+  }, [prepareGoogle]);
+
+  useEffect(() => {
+    // A failure only shows once the learner presses the button, which tries again.
+    // State changes only after the helper settles.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (firebaseEnabled) loadGoogle().catch(() => {});
+  }, [firebaseEnabled, loadGoogle]);
 
   // localStorage is only readable after mount.
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -50,20 +71,25 @@ export function useAccountEntry(next: string, lang: string) {
     if (status === "user" && importChoice === null && !busy && !waiting) router.replace(next);
   }, [status, importChoice, busy, waiting, router, next]);
 
-  /** Signs in with Google. Closing the Google window is not an error; calling again opens a new one. */
+  /** Signs in with Google. Calling again while a window is open replaces it. */
   const google = async () => {
     const current = ++attempt.current;
-    setWaiting(true);
     try {
+      if (googleHelper !== "ready") {
+        setGoogleHelper("loading");
+        await loadGoogle();
+      }
+      setWaiting(true);
       const { isNew } = await signInWithGoogle();
       if (isNew) setImportChoice(hasGuest && bringGuest);
     } catch (e) {
       const code = (e as { code?: string })?.code;
-      if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request" && code !== "auth/user-cancelled") throw e;
+      // A newer attempt replaced this one.
+      if (code !== "auth/cancelled-popup-request") throw e;
     } finally {
       if (current === attempt.current) setWaiting(false);
     }
   };
 
-  return { hasGuest, bringGuest, setBringGuest, busy, setBusy, setImportChoice, google, waiting };
+  return { hasGuest, bringGuest, setBringGuest, busy, setBusy, setImportChoice, google, googleHelper, waiting };
 }

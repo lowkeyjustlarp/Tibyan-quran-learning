@@ -11,6 +11,7 @@ import {
   signInWithPopup,
   signOut as fbSignOut,
   updateProfile,
+  type Auth,
 } from "firebase/auth";
 import { accountIsSynced, clearAccountCache, firebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
 import { msg } from "@/lib/messages";
@@ -32,6 +33,8 @@ interface AuthContextValue {
   enterGuest(): void;
   signUp(email: string, password: string, name: string): Promise<void>;
   signIn(email: string, password: string): Promise<void>;
+  /** Loads Google's sign-in helper. Do this before the click; see googleSignInReady. */
+  prepareGoogle(): Promise<void>;
   /** Opens Google's sign-in window; creates the account on first use. */
   signInWithGoogle(): Promise<{ isNew: boolean }>;
   resetPassword(email: string): Promise<void>;
@@ -57,6 +60,10 @@ export function authErrorMessage(e: unknown, lang: string = "en"): string {
     "auth/requires-recent-login": "errRecentLogin",
     "auth/operation-not-allowed": "errNotAllowed",
     "auth/popup-blocked": "errPopupBlocked",
+    "auth/internal-error": "errGoogleLoad",
+    "auth/web-storage-unsupported": "errGoogleLoad",
+    "auth/popup-closed-by-user": "errGoogleClosed",
+    "auth/user-cancelled": "errGoogleClosed",
     "auth/unauthorized-domain": "errDomain",
     "auth/account-exists-with-different-credential": "errOtherMethod",
   };
@@ -64,7 +71,19 @@ export function authErrorMessage(e: unknown, lang: string = "en"): string {
   if (key) return msg(authMessages, lang, key);
   return e instanceof Error ? e.message : msg(authMessages, lang, "errGeneric");
 }
-type AuthErrorKey = "errInvalidEmail" | "errEmailInUse" | "errWeakPassword" | "errCredentials" | "errTooMany" | "errNetwork" | "errRecentLogin" | "errNotAllowed" | "errPopupBlocked" | "errDomain" | "errOtherMethod";
+type AuthErrorKey = "errInvalidEmail" | "errEmailInUse" | "errWeakPassword" | "errCredentials" | "errTooMany" | "errNetwork" | "errRecentLogin" | "errNotAllowed" | "errPopupBlocked" | "errGoogleLoad" | "errGoogleClosed" | "errDomain" | "errOtherMethod";
+
+/**
+ * Loads the helper Firebase needs before it can open Google's window. On desktop Firebase starts
+ * this only after the click; when it takes more than a few seconds the browser no longer ties the
+ * window to that click and blocks it. Firebase has no public call for this, so if a later version
+ * renames these internals we simply fall back to loading on click.
+ */
+async function googleSignInReady(auth: Auth): Promise<void> {
+  await auth.authStateReady();
+  const resolver = (auth as Auth & { _popupRedirectResolver?: { _initialize?(a: Auth): Promise<unknown> } })._popupRedirectResolver;
+  await resolver?._initialize?.(auth);
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
@@ -105,6 +124,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signInWithEmailAndPassword(firebaseAuth(), email, password);
   }, []);
 
+  const prepareGoogle = useCallback(() => googleSignInReady(firebaseAuth()), []);
+
   const signInWithGoogle = useCallback(async () => {
     const provider = new GoogleAuthProvider();
     // Always let people choose, so shared devices don't silently reuse the last Google account.
@@ -138,8 +159,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ status, user, firebaseEnabled: isFirebaseConfigured, enterGuest, signUp, signIn, signInWithGoogle, resetPassword, signOut, deleteAccount }),
-    [status, user, enterGuest, signUp, signIn, signInWithGoogle, resetPassword, signOut, deleteAccount],
+    () => ({ status, user, firebaseEnabled: isFirebaseConfigured, enterGuest, signUp, signIn, prepareGoogle, signInWithGoogle, resetPassword, signOut, deleteAccount }),
+    [status, user, enterGuest, signUp, signIn, prepareGoogle, signInWithGoogle, resetPassword, signOut, deleteAccount],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
