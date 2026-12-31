@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Private recitation recorder and the recordings manager in Settings. */
-export const recordingMsgs = defineMessages({
+export const recordingMsgs = defineMessages("recordingMsgs", {
   en: {
     title: "Record your recitation",
     privacy: "Recordings are private and stay on this device.",

@@ -1,7 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { audioUrl } from "@/lib/quran/sources";
-import type { SurahData } from "@/lib/quran/types";
+import { EXTRA_TRANSLATIONS, extraTranslationPath, isExtraTranslation, type SurahData, type TranslationId } from "@/lib/quran/types";
 import {
   OFFLINE_CACHES,
   OFFLINE_INDEX_KEY,
@@ -44,12 +44,14 @@ export interface DownloadProgress {
 export interface DownloadOptions {
   includeAudio?: boolean;
   reciter?: string;
+  /** The translation the learner reads; stored too when it is not part of the surah file. */
+  translation?: TranslationId;
   onProgress?: (p: DownloadProgress) => void;
   signal?: AbortSignal;
 }
 
 /** Pages that make memorisation practice, revision and the journal usable offline. */
-export const CORE_PAGES = ["/dashboard", "/quran", "/revision", "/memorize", "/journal", "/vocabulary", "/progress", "/report", "/offline"] as const;
+export const CORE_PAGES = ["/dashboard", "/quran", "/revision", "/memorize", "/journal", "/vocabulary", "/progress", "/report", "/focus", "/offline"] as const;
 
 export const offlineSupported = () => typeof window !== "undefined" && "caches" in window && typeof caches?.open === "function";
 
@@ -230,7 +232,7 @@ async function cacheAudio(surah: SurahData, reciter: string, onEach: () => void,
 export async function downloadSurah(n: number, opts: DownloadOptions = {}): Promise<DownloadEntry> {
   if (!offlineSupported()) throw new Error("Offline storage is not supported in this browser.");
   if (!Number.isInteger(n) || n < 1 || n > 114) throw new Error("Surah number must be between 1 and 114.");
-  const { includeAudio = false, reciter, onProgress, signal } = opts;
+  const { includeAudio = false, reciter, translation, onProgress, signal } = opts;
   if (!Object.keys(readIndex()).length) await requestPersistence();
 
   const quranCache = await caches.open(OFFLINE_CACHES.quran);
@@ -239,6 +241,7 @@ export async function downloadSurah(n: number, opts: DownloadOptions = {}): Prom
   await cacheSameOrigin(quranCache, "/quran-data/surahs.json", { signal }).catch(() => null);
   const surah = (await textRes!.clone().json()) as SurahData;
   let bytes = sizeOf(textRes);
+  if (translation && isExtraTranslation(translation)) bytes += sizeOf(await cacheSameOrigin(quranCache, `/quran-data/${extraTranslationPath(translation, n)}`, { signal }));
 
   onProgress?.({ phase: "page", done: 0, total: 1 });
   bytes += await cachePage(`/quran/${n}`, signal);
@@ -289,6 +292,7 @@ export async function removeSurah(n: number): Promise<void> {
       } catch {}
     }
     await quranCache.delete(textKey);
+    await Promise.all(EXTRA_TRANSLATIONS.map((id) => quranCache.delete(`/quran-data/${extraTranslationPath(id, n)}`)));
     const pages = await caches.open(OFFLINE_CACHES.pages);
     await pages.delete(`/quran/${n}`);
   }

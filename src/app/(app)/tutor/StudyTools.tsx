@@ -44,7 +44,7 @@ export function StudyTools({ ctx }: { ctx: { surah: number; ayah: number } }) {
 
 function StudyCard({ ctx }: { ctx: { surah: number; ayah: number } }) {
   const { prefs } = useUserData();
-  const surah = useSurah(ctx.surah);
+  const surah = useSurah(ctx.surah, prefs.translation);
   const [tafsirId, setTafsirId] = useState(langInfo(prefs.uiLang).tafsir);
   const [tafsir, setTafsir] = useState<{ key: string; data: TafsirResponse | null; error: string | null } | null>(null);
   const key = `${ctx.surah}:${ctx.ayah}`;
@@ -156,7 +156,7 @@ function makeQuestion(s: SurahData, list: SurahMeta[] | null, seed: number): Que
 
 function Questions({ surahNumber }: { surahNumber: number }) {
   const { prefs } = useUserData();
-  const surah = useSurah(surahNumber);
+  const surah = useSurah(surahNumber, prefs.translation);
   const { data: list } = useSurahList();
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 100000));
   const [picked, setPicked] = useState<string | number | null>(null);

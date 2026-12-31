@@ -27,8 +27,8 @@
   --glow-hover: #d8bb78;
   --ivory: #f6f1e6;
   /* Fonts and background motif; themes may swap them. */
-  --ui-font: var(--font-ui), var(--font-naskh), ui-sans-serif, system-ui, sans-serif;
-  --display-font: var(--font-serif), var(--font-naskh), Georgia, serif;
+  --ui-font: var(--font-ui), var(--font-naskh), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --display-font: var(--font-serif), var(--font-naskh), var(--font-bengali), Georgia, serif;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23c9a961' stroke-width='0.6' opacity='0.55'%3E%3Cpath d='M40 8l9.4 22.6L72 40l-22.6 9.4L40 72l-9.4-22.6L8 40l22.6-9.4z'/%3E%3Cpath d='M17.4 17.4L40 26.8l22.6-9.4-9.4 22.6 9.4 22.6L40 53.2l-22.6 9.4 9.4-22.6z'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3C/g%3E%3C/svg%3E");
   --pattern-size: 80px 80px;
   /* Deep tones for cinematic banners; recoloured by each palette. */
@@ -202,18 +202,30 @@ body {
 }
 
 /* Text tagged with a left-to-right language stays LTR inside an RTL interface. */
-:where([lang]:not([lang="ar"]):not([lang="ur"]):not(html)) {
+:where([lang]:not([lang="ar"]):not([lang="ur"]):not([lang="fa"]):not(html)) {
   direction: ltr;
   unicode-bidi: isolate;
 }
 
-/* Right-to-left translations and interface text (Urdu, Arabic) — never the Quran text itself, which has its own font. */
-:is([lang="ur"], [lang="ar"]):not(html):not(.quran):not(.arabic) {
+/* Right-to-left translations and interface text (Urdu, Arabic, Persian) — never the Quran text itself, which has its own font. */
+:is([lang="ur"], [lang="ar"], [lang="fa"]):not(html):not(.quran):not(.arabic) {
   direction: rtl;
   unicode-bidi: isolate;
   font-family: var(--font-naskh), var(--font-sans);
   line-height: 1.9;
 }
+
+/* One-column grids may shrink below their longest word instead of widening the page (long German or Russian labels). */
+:where(.grid) { grid-auto-columns: minmax(0, 1fr); }
+
+/* Letter-spacing pulls joined scripts apart (Arabic, Bengali, Devanagari). The TIBYAN wordmark keeps its own. */
+html:is([lang="ar"], [lang="ur"], [lang="fa"], [lang="bn"], [lang="hi"]) [class*="tracking-"]:not([data-brand]) { letter-spacing: normal; }
+
+/* Scripts the web fonts lack: use the reader's system font, and Bengali's own web font. */
+:is([lang="bn"]):not(html) { font-family: var(--font-bengali), var(--font-sans); }
+:is([lang="ja"]):not(html) { font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", var(--font-sans); }
+:is([lang="ko"]):not(html) { font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", var(--font-sans); }
+:is([lang="zh"]):not(html) { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", var(--font-sans); }
 
 .arabic {
   font-family: var(--font-arabic);
@@ -246,6 +258,30 @@ html[lang="fr"] .skip-link .skip-en { display: none; }
 html[lang="fr"] .skip-link .skip-fr { display: inline; }
 html[lang="es"] .skip-link .skip-en { display: none; }
 html[lang="es"] .skip-link .skip-es { display: inline; }
+html[lang="ru"] .skip-link .skip-en { display: none; }
+html[lang="ru"] .skip-link .skip-ru { display: inline; }
+html[lang="de"] .skip-link .skip-en { display: none; }
+html[lang="de"] .skip-link .skip-de { display: inline; }
+html[lang="nl"] .skip-link .skip-en { display: none; }
+html[lang="nl"] .skip-link .skip-nl { display: inline; }
+html[lang="pt"] .skip-link .skip-en { display: none; }
+html[lang="pt"] .skip-link .skip-pt { display: inline; }
+html[lang="bs"] .skip-link .skip-en { display: none; }
+html[lang="bs"] .skip-link .skip-bs { display: inline; }
+html[lang="sw"] .skip-link .skip-en { display: none; }
+html[lang="sw"] .skip-link .skip-sw { display: inline; }
+html[lang="fa"] .skip-link .skip-en { display: none; }
+html[lang="fa"] .skip-link .skip-fa { display: inline; }
+html[lang="hi"] .skip-link .skip-en { display: none; }
+html[lang="hi"] .skip-link .skip-hi { display: inline; }
+html[lang="bn"] .skip-link .skip-en { display: none; }
+html[lang="bn"] .skip-link .skip-bn { display: inline; }
+html[lang="zh"] .skip-link .skip-en { display: none; }
+html[lang="zh"] .skip-link .skip-zh { display: inline; }
+html[lang="ja"] .skip-link .skip-en { display: none; }
+html[lang="ja"] .skip-link .skip-ja { display: inline; }
+html[lang="ko"] .skip-link .skip-en { display: none; }
+html[lang="ko"] .skip-link .skip-ko { display: inline; }
 .skip-link:focus {
   top: 1rem;
 }

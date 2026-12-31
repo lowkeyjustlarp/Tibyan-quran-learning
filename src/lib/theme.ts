@@ -21,7 +21,7 @@ export const PALETTES: { id: Palette; name: string; description: string; swatch:
 ];
 
 export const LANG_KEY = "tibyan.lang";
-const RTL = ["ar", "ur"];
+const RTL = ["ar", "ur", "fa"];
 
 /** Sets <html lang> and text direction (right-to-left for Arabic and Urdu). */
 export function applyLanguage(lang: string) {
@@ -55,4 +55,4 @@ export function applyTheme(pref: ThemePref) {
 }
 
 /** Inline script run before paint to avoid a flash of the wrong theme. */
-export const themeBootScript = `(function(){try{var p=localStorage.getItem('${THEME_KEY}')||'system';var d=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');document.documentElement.style.colorScheme=d?'dark':'light';var q=localStorage.getItem('${PALETTE_KEY}');if(q&&q!=='emerald')document.documentElement.setAttribute('data-palette',q);var l=localStorage.getItem('${LANG_KEY}');if(l){document.documentElement.lang=l;document.documentElement.dir=(l==='ar'||l==='ur')?'rtl':'ltr';if(document.cookie.indexOf('${LANG_KEY}='+l)<0)document.cookie='${LANG_KEY}='+l+'; path=/; max-age=31536000; samesite=lax';}if(localStorage.getItem('tibyan.motion')==='reduce')document.documentElement.classList.add('reduce-motion');}catch(e){}})();`;
+export const themeBootScript = `(function(){try{var p=localStorage.getItem('${THEME_KEY}')||'system';var d=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');document.documentElement.style.colorScheme=d?'dark':'light';var q=localStorage.getItem('${PALETTE_KEY}');if(q&&q!=='emerald')document.documentElement.setAttribute('data-palette',q);var l=localStorage.getItem('${LANG_KEY}');if(l){document.documentElement.lang=l;document.documentElement.dir=(l==='ar'||l==='ur'||l==='fa')?'rtl':'ltr';if(document.cookie.indexOf('${LANG_KEY}='+l)<0)document.cookie='${LANG_KEY}='+l+'; path=/; max-age=31536000; samesite=lax';}if(localStorage.getItem('tibyan.motion')==='reduce')document.documentElement.classList.add('reduce-motion');}catch(e){}})();`;

@@ -1,4 +1,5 @@
 import "server-only";
+import type { WordLang } from "@/lib/languages";
 import { TAFSIRS, WORDS_SOURCE } from "@/lib/quran/sources";
 import type { SurahMeta } from "@/lib/quran/types";
 import surahList from "../../../public/quran-data/surahs.json";
@@ -43,7 +44,7 @@ export function htmlToParagraphs(html: string): string[] {
     .filter(Boolean);
 }
 
-export async function getWords(key: string, lang: "en" | "id" | "ur" | "tr") {
+export async function getWords(key: string, lang: WordLang) {
   const url = `https://api.quran.com/api/v4/verses/by_key/${key}?words=true&word_fields=text_uthmani&language=${lang}`;
   const res = await fetchWithTimeout(url);
   if (!res.ok) throw new Error(`Word-by-word source returned ${res.status}`);

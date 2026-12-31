@@ -156,7 +156,7 @@ function TutorInner() {
 function ContextPicker({ value, onChange }: { value: { surah: number; ayah: number } | null; onChange: (v: { surah: number; ayah: number } | null) => void }) {
   const { data: surahs } = useSurahList();
   const { prefs } = useUserData();
-  const surah = useSurah(value?.surah ?? null);
+  const surah = useSurah(value?.surah ?? null, prefs.translation);
   const count = surahs?.find((s) => s.number === value?.surah)?.ayahCount ?? 1;
   const ayah = surah.data?.ayahs.find((a) => a.n === value?.ayah);
   const tInfo = translationInfo(prefs.translation);

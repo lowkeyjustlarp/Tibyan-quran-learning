@@ -1,5 +1,6 @@
 "use client";
 import "./globals.css";
+import { BOOT_TEXT } from "@/messages/boot";
 
 const TEXT: Record<string, [string, string, string, string, string]> = {
   en: ["Something went wrong.", "The app hit an unexpected problem. Your saved learning data is safe.", "Try again", "Home", "TIBYAN — Something went wrong"],
@@ -10,6 +11,7 @@ const TEXT: Record<string, [string, string, string, string, string]> = {
   ms: ["Sesuatu tidak kena.", "Aplikasi mengalami masalah yang tidak dijangka. Data pembelajaran anda yang disimpan selamat.", "Cuba lagi", "Laman utama", "TIBYAN — Sesuatu tidak kena"],
   fr: ["Un problème est survenu.", "L'application a rencontré un problème inattendu. Vos données d'apprentissage enregistrées sont en sécurité.", "Réessayer", "Accueil", "TIBYAN — Un problème est survenu"],
   es: ["Algo salió mal.", "La aplicación tuvo un problema inesperado. Tus datos de aprendizaje guardados están a salvo.", "Reintentar", "Inicio", "TIBYAN — Algo salió mal"],
+  ...Object.fromEntries(Object.entries(BOOT_TEXT).map(([l, t]) => [l, t.error])),
 };
 
 function storedLang(): string {
@@ -25,7 +27,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   if (typeof window !== "undefined") console.error("[tibyan] fatal error", error);
   const lang = typeof window !== "undefined" ? storedLang() : "en";
   const [title, body, again, home, docTitle] = TEXT[lang] ?? TEXT.en;
-  const rtl = lang === "ar" || lang === "ur";
+  const rtl = lang === "ar" || lang === "ur" || lang === "fa";
   return (
     <html lang={lang} dir={rtl ? "rtl" : "ltr"}>
       <body style={{ margin: 0, minHeight: "100dvh", background: "#050f0b", color: "#f6f1e6", fontFamily: "Georgia, serif", display: "grid", placeItems: "center", textAlign: "center", padding: 24 }}>

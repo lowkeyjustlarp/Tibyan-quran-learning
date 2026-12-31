@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Memorisation studio page and its practice modes. */
-export const memorizeMsgs = defineMessages({
+export const memorizeMsgs = defineMessages("memorizeMsgs", {
   en: {
     modeRead: "Read & repeat",
     modeReadDesc: "Listen, read and recite each ayah several times.",

@@ -8,13 +8,14 @@ Built with Next.js 16 (App Router, TypeScript), Tailwind CSS 4, Firebase Authent
 
 ### Learning features
 
-* **Navigation by hub** — *Today*, then **Read** (Quran, Understand, Offline), **Learn** (Memorise, Vocabulary, Paths, Tutor), **Review** (Revision, Weekly report, Progress) and **Journal**. Desktop shows a grouped sidebar; phones get a five-tab bottom bar (Today + the four hubs), a tab strip for the pages inside each hub, and Settings (with sign-out) in the header.
+* **Navigation by hub** — *Today*, then **Read** (Quran, Understand, Offline), **Learn** (Memorise, Pomodoro, Vocabulary, Paths, Tutor), **Review** (Revision, Weekly report, Progress) and **Journal**. Desktop shows a grouped sidebar; phones get a five-tab bottom bar (Today + the four hubs), a tab strip for the pages inside each hub, and Settings (with sign-out) in the header.
 * **Continue learning** — the dashboard's main action resumes the exact passage and ayah you stopped at (or the next plan item). Beside it, **5-minute review** starts a focused session (`/revision?quick=1`).
 * **Quick review** — `quickReviewSet` (`src/lib/srs.ts`) fills ~5 minutes: due passages by priority (overdue and mistake-heavy first), then not-yet-due passages with recent mistakes or a difficult/learning status. Reviewing early reschedules from today, and the UI says so.
 * **Mistake tracking** — in practice and review, tap **Mark forgotten words** to mark words in the verified text (stored with the exact token and its position) or **Mark ayah as difficult**; wrong picks in missing-word mode and "Needed help" are recorded automatically. Marks made in a session can be undone. Recent mistakes (30-day window) raise a passage's priority in the revision queue, previously forgotten words are underlined, and **Progress → Recurring weak points** lists anything missed twice or more with Practise / Mark resolved. Data: `users/{uid}/mistakes/{s:a[:wN]}` (or localStorage for guests); logic in `src/lib/mistakes.ts`.
 * **Recitation recording** — record yourself in Memorise and Revision, replay, play the reference recitation, or *Compare* (reference then yours). The microphone is requested only when you press Record. Recordings are stored in this browser's IndexedDB only — never uploaded, synced or exported — and can be deleted individually or all at once (Settings → Your recitation recordings). TIBYAN does **not** assess or score recitation.
 * **Weekly report** (`/report`) — study time by day and activity, newly memorised ayahs, reviews completed and how they went, mistakes noted, and passages that needed care, for any past week; printable. Computed by `weeklyReport` in `src/lib/stats.ts` from stored sessions, reviews, passages and mistakes only.
 * **Offline** — see *Offline support* below.
+* **Quran Pomodoro** (`/focus`) — adjustable focus rounds and breaks for reading, memorising or revising. The clock keeps running across pages (small chip in the shell). Focus time is saved as a study session only while you are not on a page that records its own time, so nothing is counted twice. Settings and the running round live in this browser only. Logic: `src/lib/pomodoro.ts`.
 * **Reminders** — optional (Settings → Reminders): a daily time, browser notifications (permission asked only when you press *Allow notifications*), an in-app banner fallback, and a downloadable `.ics` calendar event that repeats daily. Skipped on days you already studied. Limitations: without a push server, browser notifications only arrive while TIBYAN is open in a tab or the installed app is running; the calendar option works with the browser closed; iOS needs TIBYAN added to the Home Screen for web notifications.
 * **Reduce motion** — a Settings switch (in addition to the device setting) that stops animations, the 3D scene's movement and decorative effects.
 
@@ -25,7 +26,8 @@ Built with Next.js 16 (App Router, TypeScript), Tailwind CSS 4, Firebase Authent
 * **13 themes** × light/dark/auto (Settings or the ✦ menu):
   * *Heritage* — Emerald, Midnight, Desert, Amethyst, Ocean, Rose dusk, Charcoal, Sunrise.
   * *Modern* — Terminal (coder green, monospace, grid), Neon (synthwave, grotesk font), Paper (newsprint serif), Sakura (pastel), Arctic (polar blues). Modern themes also swap fonts, the glow colour and the background motif (`src/app/themes.css`).
-* **8 interface languages** — English, Bahasa Indonesia, العربية, اردو (both right-to-left), Türkçe, Bahasa Melayu, Français, Español. Each brings its own default Quran translation (Saheeh, Kemenag, Jalandhry, Diyanet, Basmeih, Hamidullah, Cortés) and tafsir; the tutor can answer in any of them. Word-by-word meanings exist in English, Indonesian, Urdu and Turkish and fall back to English otherwise. The whole interface is translated (about 1,200 strings per language, in `src/messages/*.ts`; a missing translation is a type error). Public pages read the language from a `tibyan.lang` cookie so they render translated on the server. To add a language, add it to `src/lib/languages.ts` and let TypeScript list every message table that needs it.
+* **20 interface languages** — English, Bahasa Indonesia, العربية, اردو, Türkçe, Bahasa Melayu, Français, Español, Русский, Deutsch, Nederlands, Português, Bosanski, Kiswahili, فارسی, हिन्दी, বাংলা, 简体中文, 日本語, 한국어 (Arabic, Urdu and Persian are right-to-left). The first eight are bundled in `src/messages/*.ts`; the others live in `src/messages/locales/{lang}.json` and are downloaded only when chosen (`src/lib/locales.ts`). Each language brings its own default Quran translation; the tutor can answer in any of them. Word-by-word meanings exist in English, Indonesian, Urdu, Turkish, Persian, Hindi and Bengali and fall back to English otherwise. Public pages read the language from a `tibyan.lang` cookie so they render translated on the server. To add a language, add it to `src/lib/languages.ts`; TypeScript and `tests/languages.test.ts` list what is missing.
+* **40 Quran translations** — at least two per language, each with a named translator or publisher. Exceptions: Korean and Malay have one, because no second edition with a known translator was available from these sources; the Arabic interface shows an English translation by default. Translators' footnotes are shown where the source provides them.
 * **8 text styles** — Formal, Friendly, Casual/Gaul, Gen Alpha, Chronically online, Poetic, Pirate-ish, Zen. They change interface wording and how the AI tutor talks; Quranic text, translations and tafsir are never restyled, and the tutor stays fully respectful about Allah, the Prophet, the Quran and scholars in every style.
 * Branded loading animation, custom error screens (`error.tsx`, `global-error.tsx`) and 404 pages, page transitions and 3D tilt cards.
 * **Installable on phones** (web app manifest + icons): open the deployed site, then *Add to Home Screen* (iOS Safari) or *Install app* (Android Chrome).
@@ -47,6 +49,8 @@ Other scripts:
 | --- | --- |
 | `npm run build` / `npm start` | Production build / serve |
 | `npm test` | Unit tests (Vitest): scheduler, plan, stats, weekly report, mistakes & quick review, practice, search, storage, paths, tutor, reminders, recordings, offline helpers, languages |
+| `npm run test:rules` | Firestore rules tests against a local emulator (Java 25+) |
+| `npm run data:translations` | Re-download the additional translations (optionally: `-- <id> …`) |
 | `npm run lint` | ESLint (incl. React Compiler rules) |
 | `npm run typecheck` | TypeScript |
 | `npm run data:quran` | Re-generate the verified Quran snapshot in `public/quran-data` |
@@ -62,13 +66,14 @@ TIBYAN never generates or alters scripture. Every piece of content shows where i
 | Content | Source | How it's loaded |
 | --- | --- | --- |
 | Arabic text (Uthmani, Hafs) | [Tanzil Project](https://tanzil.net) via [AlQuran Cloud API](https://alquran.cloud/api) | Static snapshot in `public/quran-data` |
-| Translations | Saheeh International; Pickthall; Kementerian Agama RI (Indonesian); Fateh Muhammad Jalandhry (Urdu); Diyanet İşleri (Turkish); Abdullah Muhammad Basmeih (Malay); Muhammad Hamidullah (French); Julio Cortés (Spanish) | Same snapshot |
+| Translations | 8 bundled in each surah file; 32 more in `public/quran-data/tr/{id}/{surah}.json`, loaded only when chosen. The full list with translators, publisher and version is in `src/lib/quran/sources.ts` and on `/about` | [Tanzil](https://tanzil.net/trans/) via AlQuran Cloud, [QuranEnc.com](https://quranenc.com), Quran.com API; fetched by `scripts/fetch-translations.mjs`, which stops if an ayah is missing |
 | Transliteration | Tanzil (`en.transliteration`) | Same snapshot |
 | Recitation audio | Islamic Network CDN (Alafasy, Husary, Minshawi, Abdul Basit, Maher Al-Muaiqly) | Streamed per ayah |
 | Word-by-word meanings | Quran.com API (Quran Foundation) | Live via `/api/content/words` (cached) |
 | Tafsir | Ibn Kathir (Abridged, EN), Tazkirul Quran (EN), Al-Muyassar (AR) via Quran.com API; Jalalayn (ID) via AlQuran Cloud | Live via `/api/content/tafsir` (cached) |
 
 * `scripts/fetch-quran-data.mjs` copies text verbatim and validates 114 surahs / 6,236 ayahs. Its only structural step: AlQuran Cloud prefixes the Basmala to ayah 1 of surahs 2–114 (except 9); the script moves those exact words into a `basmala` field shown as a header, because the Basmala is not part of those ayahs in Hafs numbering.
+* QuranEnc.com allows republishing if the text is not changed and the publisher, source and version are named; Tanzil's translations are for non-commercial use. The only edits made to translations are removing markup, line breaks and an ayah number repeated in front of the text.
 * The Tanzil text licence permits verbatim redistribution with attribution; keep the attribution visible. Check each provider's terms before commercial use — some translations are licensed for non-commercial use only.
 * Practice modes only *hide* original tokens; they never change them (tested in `tests/practice.test.ts`).
 * Historical context ("occasions of revelation") and related-ayah cross-references are **not** shown because no verified dataset is configured; the UI says so instead of guessing.
@@ -153,6 +158,16 @@ How it stays grounded (`src/app/api/tutor/route.ts`, `src/lib/tutor/*`):
 * Without a key, the tutor page offers a clearly labelled **limited study mode**: study cards, deterministic revision questions from verified text, vocabulary drills and the daily plan.
 
 > The in-memory rate limiter is per server instance (best-effort on serverless). For stronger limits, back it with a shared store (e.g. Redis/Upstash) and verify Firebase ID tokens on the route.
+
+---
+
+## Security
+
+* **Your data:** the browser talks to Firestore directly, so `firestore.rules` is the authorization layer: only the signed-in owner can read or write `users/{uid}`. There is no server route that returns account data. Republish the rules whenever they change.
+* **Pages:** `src/proxy.ts` sends a Content-Security-Policy with a fresh script nonce per page (`src/lib/server/csp.ts`). Add new third-party hosts there. `next.config.ts` sets the other headers.
+* **Tutor:** the Gemini key stays on the server. Requests from other websites, wrong content types and oversized bodies are rejected; limits apply per address (`TUTOR_RATE_LIMIT`) and for everyone together (`TUTOR_GLOBAL_LIMIT`), both per server instance. Answers are rendered as text, never HTML. Prompt injection cannot be ruled out, so the model has no tools and no access to other learners' data.
+* **Shared devices:** signing out removes the account's cached data from the browser once all changes have synced. If changes are still waiting, or another TIBYAN tab is open, the cache is kept. Recitation recordings and guest progress belong to the browser, not the account, and stay.
+* `tests/security.test.ts` covers redirects, CSP, request checks and rate limiting. `npm run test:rules` checks `firestore.rules` (account isolation, allowed collections, size limits) against a local emulator; it needs Java 25+ — see the header of `scripts/test-firestore-rules.mjs`.
 
 ---
 

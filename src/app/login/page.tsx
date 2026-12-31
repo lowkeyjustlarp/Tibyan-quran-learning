@@ -10,10 +10,9 @@ import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
 import { useAccountEntry } from "@/components/auth/useAccountEntry";
 import { Checkbox } from "@/components/controls";
 import { Button, Field, Input, Notice } from "@/components/ui";
+import { safeNext } from "@/lib/safeNext";
 import { useMessages } from "@/lib/useMessages";
 import { authMessages } from "@/messages/auth";
-
-const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/dashboard");
 
 function LoginInner() {
   const params = useSearchParams();
@@ -25,7 +24,7 @@ function LoginInner() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  const { hasGuest, bringGuest, setBringGuest, busy, setBusy, google } = useAccountEntry(next, t.lang);
+  const { hasGuest, bringGuest, setBringGuest, busy, setBusy, google, waiting } = useAccountEntry(next, t.lang);
 
   useEffect(() => {
     // Guests may open this page to sign in; only the explicit guest link skips it.
@@ -82,6 +81,11 @@ function LoginInner() {
       ) : (
         <>
           <GoogleButton onClick={withGoogle} disabled={busy} />
+          {waiting && (
+            <p role="status" className="mt-3 text-center text-xs leading-relaxed text-ink-soft">
+              {t("googleWaiting")}
+            </p>
+          )}
           {hasGuest && (
             <Checkbox className="mt-3 w-full rounded-lg border border-line bg-surface-2/50 p-3 text-ink" checked={bringGuest} onChange={setBringGuest}>
               {t("bringGuestGoogle")}

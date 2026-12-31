@@ -1,4 +1,5 @@
 "use client";
+import type { WordLang } from "@/lib/languages";
 /** Client for TIBYAN's content proxy routes (word-by-word and tafsir). */
 
 export interface WordInfo {
@@ -43,7 +44,7 @@ function cached<T>(key: string, fn: () => Promise<T>): Promise<T> {
   return memo.get(key) as Promise<T>;
 }
 
-export const fetchWords = (key: string, lang: "en" | "id" | "ur" | "tr") =>
+export const fetchWords = (key: string, lang: WordLang) =>
   cached(`w:${key}:${lang}`, () => getJSON<WordsResponse>(`/api/content/words?key=${encodeURIComponent(key)}&lang=${lang}`));
 
 export const fetchTafsir = (key: string, tafsirId: string) =>

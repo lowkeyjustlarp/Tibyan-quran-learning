@@ -103,7 +103,7 @@ export function ReminderSettings() {
         <p className="text-sm font-semibold text-ink">{t("calTitle")}</p>
         <p className="text-xs leading-relaxed text-ink-soft">{t("calDesc")}</p>
         <div>
-          <Button size="sm" variant="secondary" onClick={downloadIcs}>
+          <Button size="sm" variant="secondary" className="h-auto! min-h-8 max-w-full whitespace-normal! py-1.5 text-start" onClick={downloadIcs}>
             <Icon.Download className="h-4 w-4" />
             {t("calBtn")}
           </Button>

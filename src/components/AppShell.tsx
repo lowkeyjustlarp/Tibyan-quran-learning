@@ -1,5 +1,7 @@
 "use client";
 import { OfflineStatus } from "@/components/offline/OfflineStatus";
+import { PomodoroChip } from "@/components/pomodoro/PomodoroChip";
+import { PomodoroRunner } from "@/components/pomodoro/PomodoroRunner";
 import { ReminderRunner } from "@/components/reminders/ReminderRunner";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -126,6 +128,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </ul>
         </nav>
         <div className="border-t border-line p-4">
+          <PomodoroChip className="mb-3" />
           <OfflineStatus className="mb-3" />
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
@@ -151,6 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-line bg-canvas/85 px-4 backdrop-blur md:hidden">
         <Logo href="/dashboard" />
         <div className="flex min-w-0 items-center gap-1">
+          <PomodoroChip />
           <OfflineStatus showAvailable={false} />
           <ThemeToggle />
           <Link href="/settings" aria-label={n("settings")} aria-current={isActivePath(path, "/settings") ? "page" : undefined} className={cx("inline-flex h-10 w-10 items-center justify-center rounded-lg transition hover:bg-surface-2", isActivePath(path, "/settings") ? "text-accent" : "text-ink-soft")}>
@@ -160,6 +164,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <ReminderRunner />
+      <PomodoroRunner />
       <main id="main" className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-5 md:px-10 md:pb-16 md:pt-10">
         <HubTabs path={path} />
         {children}

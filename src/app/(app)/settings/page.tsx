@@ -6,7 +6,8 @@ import { ReminderSettings } from "@/components/reminders/ReminderSettings";
 import { Slider, Switch } from "@/components/controls";
 import { PalettePicker } from "@/components/PalettePicker";
 import { LANGUAGES, UI_LANGS } from "@/lib/languages";
-import { TONE_LABELS, translate, useT } from "@/lib/i18n";
+import { loadLocale } from "@/lib/locales";
+import { toneLabel, translate, useT } from "@/lib/i18n";
 import { shellMessages } from "@/messages/shell";
 import { TEXT_TONES } from "@/lib/data/types";
 import Link from "next/link";
@@ -17,7 +18,7 @@ import { authErrorMessage, useAuth } from "@/lib/auth";
 import { firebaseAuth } from "@/lib/firebase";
 import { quran } from "@/lib/quran/client";
 import { useSurahList } from "@/lib/quran/hooks";
-import { RECITERS, TEXT_SOURCE, TRANSLATIONS, translationInfo } from "@/lib/quran/sources";
+import { RECITERS, TEXT_SOURCE, translationInfo, translationsFor } from "@/lib/quran/sources";
 import type { Ayah } from "@/lib/quran/types";
 import type { GoalFocus, Level, LearningStyle, Preferences, UiLang } from "@/lib/data/types";
 import { Badge, Button, Card, Dialog, Field, Input, LinkButton, Notice, PageHeader, Segmented, Select, cx } from "@/components/ui";
@@ -136,7 +137,11 @@ export default function SettingsPage() {
 
         <Section id="reading" title={t("readingTitle")} description={t("readingDesc")}>
           <Field label={t("uiLang")}>
-            <Select aria-label={t("uiLang")} value={prefs.uiLang} onChange={(e) => set({ uiLang: e.target.value as UiLang })}>
+            <Select aria-label={t("uiLang")} value={prefs.uiLang} onChange={(e) => {
+              const uiLang = e.target.value as UiLang;
+              // Download the text first, so the page switches in one step.
+              void loadLocale(uiLang).then(() => set({ uiLang }));
+            }}>
               {UI_LANGS.map((l) => (
                 <option key={l} value={l}>
                   {LANGUAGES[l].native}
@@ -148,7 +153,7 @@ export default function SettingsPage() {
           <p className="-mt-3 text-xs text-ink-soft">{t("uiLangNote")}</p>
           <Field label={t("translation")} htmlFor="s-tr" hint={t("translator", { name: translationInfo(prefs.translation).translator })}>
             <Select id="s-tr" value={prefs.translation} onChange={(e) => set({ translation: e.target.value as Preferences["translation"] })}>
-              {TRANSLATIONS.map((t) => (
+              {translationsFor(prefs.uiLang).map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name} — {t.languageName}
                 </option>
@@ -175,7 +180,7 @@ export default function SettingsPage() {
             <Segmented<Preferences["theme"]> label={t("theme")} value={prefs.theme} onChange={(v) => set({ theme: v })} options={[{ value: "light", label: t("themeLight") }, { value: "dark", label: t("themeDark") }, { value: "system", label: t("themeSystem") }]} />
           </Field>
           <Field label={t("tone")} hint={t("toneHint")}>
-            <Segmented<Preferences["tone"]> label={t("tone")} value={prefs.tone} onChange={(v) => set({ tone: v })} options={TEXT_TONES.map((v) => ({ value: v, label: TONE_LABELS[prefs.uiLang][v] }))} />
+            <Segmented<Preferences["tone"]> label={t("tone")} value={prefs.tone} onChange={(v) => set({ tone: v })} options={TEXT_TONES.map((v) => ({ value: v, label: toneLabel(prefs.uiLang, v) }))} />
           </Field>
           <p className="-mt-2 rounded-lg bg-surface-2 px-3 py-2 text-sm italic text-ink-soft">“{translate(prefs.uiLang, "tone.sample", prefs.tone)}”</p>
           <div>

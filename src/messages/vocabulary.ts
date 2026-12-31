@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Vocabulary trainer (/vocabulary). */
-export const vocabularyMessages = defineMessages({
+export const vocabularyMessages = defineMessages("vocabularyMessages", {
   en: {
     splash: "Loading vocabulary…",
     eyebrow: "Vocabulary trainer",

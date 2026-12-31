@@ -131,7 +131,7 @@ export const GOAL_METRICS: Record<Goal["metric"], { label: string; unit: string 
   minutesWeekly: { label: "Study minutes this week", unit: "min" },
 };
 
-const goalMessages = defineMessages({
+export const goalMessages = defineMessages("goalMessages", {
   en: { ayahsMemorized: "Ayahs memorised (familiar or mastered)", reviewsWeekly: "Reviews this week", vocabLearned: "Vocabulary learned", minutesWeekly: "Study minutes this week", u_ayahs: "ayahs", u_reviews: "reviews", u_words: "words", u_min: "min" },
   id: { ayahsMemorized: "Ayat dihafal (lancar atau hafal)", reviewsWeekly: "Murajaah minggu ini", vocabLearned: "Kosakata dikuasai", minutesWeekly: "Menit belajar minggu ini", u_ayahs: "ayat", u_reviews: "murajaah", u_words: "kata", u_min: "mnt" },
   ar: { ayahsMemorized: "آيات محفوظة (مألوفة أو متقنة)", reviewsWeekly: "مراجعات هذا الأسبوع", vocabLearned: "مفردات متعلَّمة", minutesWeekly: "دقائق الدراسة هذا الأسبوع", u_ayahs: "آية", u_reviews: "مراجعة", u_words: "كلمة", u_min: "د" },

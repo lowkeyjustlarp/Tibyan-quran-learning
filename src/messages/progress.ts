@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Progress page strings. Plurals use "one|other" with {n}. */
-export const progressMessages = defineMessages({
+export const progressMessages = defineMessages("progressMessages", {
   en: {
     surahN: "Surah {n}",
     eyebrow: "Progress",

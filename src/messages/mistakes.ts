@@ -1,6 +1,6 @@
 import { defineMessages } from "@/lib/messages";
 
-export const mistakeMessages = defineMessages({
+export const mistakeMessages = defineMessages("mistakeMessages", {
   en: {
     markWords: "Mark forgotten words",
     doneMarking: "Done marking",

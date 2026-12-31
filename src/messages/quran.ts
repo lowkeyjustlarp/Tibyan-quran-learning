@@ -1,8 +1,10 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Quran explorer, surah reader, ayah view, audio bar, cinema mode, passage picker, citation. */
-export const quranMsgs = defineMessages({
+export const quranMsgs = defineMessages("quranMsgs", {
   en: {
+    footnotes: "Footnotes",
+    translationMissing: "This translation could not be loaded. Connect to the internet and open the page again.",
     eyebrow: "Quran explorer",
     title: "The Noble Quran",
     desc: "Browse all 114 surahs. Search by name, number, reference (e.g. 2:255), Arabic text, or translation.",
@@ -95,6 +97,8 @@ export const quranMsgs = defineMessages({
     citeSources: "Arabic: {text}. Translation: {name} ({translator}).",
   },
   id: {
+    footnotes: "Catatan kaki",
+    translationMissing: "Terjemahan ini tidak dapat dimuat. Sambungkan ke internet lalu buka lagi halaman ini.",
     eyebrow: "Penjelajah Al-Qur'an",
     title: "Al-Qur'an Al-Karim",
     desc: "Telusuri ke-114 surah. Cari berdasarkan nama, nomor, rujukan (mis. 2:255), teks Arab, atau terjemahan.",
@@ -181,6 +185,8 @@ export const quranMsgs = defineMessages({
     citeSources: "Arab: {text}. Terjemahan: {name} ({translator}).",
   },
   ar: {
+    footnotes: "الحواشي",
+    translationMissing: "تعذّر تحميل هذه الترجمة. اتصل بالإنترنت ثم افتح الصفحة مرة أخرى.",
     eyebrow: "مستكشف القرآن",
     title: "القرآن الكريم",
     desc: "تصفّح السور الـ114 كلها. ابحث بالاسم أو الرقم أو المرجع (مثل 2:255) أو النص العربي أو الترجمة.",
@@ -267,6 +273,8 @@ export const quranMsgs = defineMessages({
     citeSources: "العربية: {text}. الترجمة: {name} ({translator}).",
   },
   ur: {
+    footnotes: "حواشی",
+    translationMissing: "یہ ترجمہ لوڈ نہیں ہو سکا۔ انٹرنیٹ سے جڑیں اور صفحہ دوبارہ کھولیں۔",
     eyebrow: "قرآن ایکسپلورر",
     title: "قرآنِ کریم",
     desc: "تمام 114 سورتیں دیکھیں۔ نام، نمبر، حوالہ (مثلاً 2:255)، عربی متن یا ترجمے سے تلاش کریں۔",
@@ -353,6 +361,8 @@ export const quranMsgs = defineMessages({
     citeSources: "عربی: {text}۔ ترجمہ: {name} ({translator})۔",
   },
   tr: {
+    footnotes: "Dipnotlar",
+    translationMissing: "Bu meal yüklenemedi. İnternete bağlanıp sayfayı yeniden aç.",
     eyebrow: "Kur'an gezgini",
     title: "Kur'an-ı Kerîm",
     desc: "114 surenin tamamına göz atın. İsim, numara, referans (ör. 2:255), Arapça metin veya meal ile arayın.",
@@ -439,6 +449,8 @@ export const quranMsgs = defineMessages({
     citeSources: "Arapça: {text}. Meal: {name} ({translator}).",
   },
   ms: {
+    footnotes: "Nota kaki",
+    translationMissing: "Terjemahan ini tidak dapat dimuatkan. Sambung ke internet dan buka semula halaman ini.",
     eyebrow: "Penjelajah al-Quran",
     title: "Al-Quran al-Karim",
     desc: "Layari kesemua 114 surah. Cari mengikut nama, nombor, rujukan (cth. 2:255), teks Arab atau terjemahan.",
@@ -525,6 +537,8 @@ export const quranMsgs = defineMessages({
     citeSources: "Arab: {text}. Terjemahan: {name} ({translator}).",
   },
   fr: {
+    footnotes: "Notes",
+    translationMissing: "Cette traduction n'a pas pu être chargée. Connectez-vous à Internet et rouvrez la page.",
     eyebrow: "Explorateur du Coran",
     title: "Le Noble Coran",
     desc: "Parcourez les 114 sourates. Recherchez par nom, numéro, référence (ex. 2:255), texte arabe ou traduction.",
@@ -611,6 +625,8 @@ export const quranMsgs = defineMessages({
     citeSources: "Arabe : {text}. Traduction : {name} ({translator}).",
   },
   es: {
+    footnotes: "Notas al pie",
+    translationMissing: "No se pudo cargar esta traducción. Conéctate a internet y vuelve a abrir la página.",
     eyebrow: "Explorador del Corán",
     title: "El Noble Corán",
     desc: "Explora las 114 suras. Busca por nombre, número, referencia (p. ej. 2:255), texto árabe o traducción.",

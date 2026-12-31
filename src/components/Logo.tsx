@@ -15,7 +15,7 @@ export function Logo({ href = "/", className, light }: { href?: string; classNam
   return (
     <Link href={href} className={cx("group inline-flex items-center gap-2.5", className)} aria-label="TIBYAN home">
       <LogoMark className={cx("h-7 w-7 transition-transform duration-700 group-hover:rotate-45", light ? "text-gold" : "text-accent")} />
-      <span className={cx("font-display text-[19px] font-medium tracking-[0.2em]", light ? "text-ivory" : "text-ink")}>TIBYAN</span>
+      <span data-brand className={cx("font-display text-[19px] font-medium tracking-[0.2em]", light ? "text-ivory" : "text-ink")}>TIBYAN</span>
     </Link>
   );
 }

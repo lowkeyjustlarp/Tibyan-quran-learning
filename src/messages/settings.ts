@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Settings page. */
-export const settingsMessages = defineMessages({
+export const settingsMessages = defineMessages("settingsMessages", {
   en: {
     focusMemorization: "Memorisation",
     focusUnderstanding: "Understanding",

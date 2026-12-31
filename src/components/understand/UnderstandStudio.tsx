@@ -6,13 +6,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUserData } from "@/lib/data/UserDataProvider";
 import { useSurah, useSurahList } from "@/lib/quran/hooks";
-import { TAFSIRS, TEXT_SOURCE, TRANSLATIONS, translationInfo } from "@/lib/quran/sources";
+import { TranslationNotes } from "@/components/quran/TranslationNotes";
+import { TAFSIRS, TEXT_SOURCE, translationInfo, translationsFor } from "@/lib/quran/sources";
 import { fetchTafsir, fetchWords, type TafsirResponse, type WordInfo, type WordsResponse } from "@/lib/quran/content";
 import type { TranslationId } from "@/lib/quran/types";
 import { newSrs } from "@/lib/srs";
 import { uid, type JournalEntry, type VocabWord } from "@/lib/data/types";
 import { formatDate } from "@/lib/dates";
-import { Badge, Button, Card, Field, Input, LinkButton, Notice, PageHeader, SectionTitle, Segmented, Select, SourceTag, Spinner, Textarea, cx } from "@/components/ui";
+import { Badge, Button, Card, Field, Input, LinkButton, Notice, PageHeader, SectionTitle, Select, SourceTag, Spinner, Textarea, cx } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { AyahNumber } from "@/components/quran/AyahNumber";
 import { useToast } from "@/components/Toast";
@@ -36,13 +37,13 @@ export function UnderstandStudio() {
   const { prefs, data, put, toggleBookmark, logSession, updatePrefs } = useUserData();
   const { data: surahs } = useSurahList();
   const parsed = parseKey(params.get("key"));
-  const { data: surah, error: surahError, loading } = useSurah(parsed.surah);
+  const [translation, setTranslation] = useState<TranslationId>(prefs.translation);
+  const { data: surah, error: surahError, loading } = useSurah(parsed.surah, translation);
   const ayahCount = surah?.ayahCount ?? surahs?.find((s) => s.number === parsed.surah)?.ayahCount ?? null;
   const ayahNum = ayahCount ? Math.min(parsed.ayah, ayahCount) : parsed.ayah;
   const key = `${parsed.surah}:${ayahNum}`;
   const ayah = surah?.ayahs.find((a) => a.n === ayahNum) ?? null;
 
-  const [translation, setTranslation] = useState<TranslationId>(prefs.translation);
   const [showTranslit, setShowTranslit] = useState(prefs.showTransliteration);
   const [tafsirId, setTafsirId] = useState(langInfo(prefs.uiLang).tafsir);
   const [selectedPos, setSelectedPos] = useState<number | null>(null);
@@ -279,10 +280,17 @@ export function UnderstandStudio() {
                   {tInfo.name} — {tInfo.translator}
                 </SourceTag>
               </div>
-              <Segmented label={t("chooseTranslation")} size="sm" value={translation} onChange={(v) => setTranslation(v)} options={TRANSLATIONS.map((tr) => ({ value: tr.id, label: `${tr.name} · ${tr.language.toUpperCase()}` }))} />
+              <Select aria-label={t("chooseTranslation")} value={translation} onChange={(e) => setTranslation(e.target.value as TranslationId)} className="sm:max-w-sm">
+                {translationsFor(t.lang).map((tr) => (
+                  <option key={tr.id} value={tr.id}>
+                    {tr.name} — {tr.languageName}
+                  </option>
+                ))}
+              </Select>
               <blockquote className="mt-4 border-s-2 border-accent/60 ps-4 text-[16px] leading-[1.8] text-ink" lang={tInfo.language}>
                 {ayah.tr[translation]}
               </blockquote>
+              <TranslationNotes ayah={ayah} translation={translation} />
               <p className="mt-2 text-xs text-ink-soft">
                 {t("translator", { name: tInfo.translator, language: tInfo.languageName })}
               </p>

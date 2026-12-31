@@ -9,8 +9,10 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:rules": "node scripts/test-firestore-rules.mjs",
     "typecheck": "tsc --noEmit",
-    "data:quran": "node scripts/fetch-quran-data.mjs"
+    "data:quran": "node scripts/fetch-quran-data.mjs",
+    "data:translations": "node scripts/fetch-translations.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

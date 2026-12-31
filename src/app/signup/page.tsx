@@ -16,7 +16,7 @@ export default function SignupPage() {
   const t = useMessages(authMessages);
   const { lang } = t;
   const { firebaseEnabled, signUp } = useAuth();
-  const { hasGuest, bringGuest, setBringGuest, busy, setBusy, setImportChoice, google } = useAccountEntry("/dashboard", lang);
+  const { hasGuest, bringGuest, setBringGuest, busy, setBusy, setImportChoice, google, waiting } = useAccountEntry("/dashboard", lang);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -62,6 +62,11 @@ export default function SignupPage() {
       ) : (
         <>
           <GoogleButton onClick={withGoogle} disabled={busy} />
+          {waiting && (
+            <p role="status" className="mt-3 text-center text-xs leading-relaxed text-ink-soft">
+              {t("googleWaiting")}
+            </p>
+          )}
           {errors.google && (
             <div className="mt-3">
               <Notice tone="error">{errors.google}</Notice>

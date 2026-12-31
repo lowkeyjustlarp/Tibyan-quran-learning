@@ -1,6 +1,6 @@
 import { defineMessages } from "@/lib/messages";
 
-export const recordingSettingsMessages = defineMessages({
+export const recordingSettingsMessages = defineMessages("recordingSettingsMessages", {
   en: { settingsTitle: "Your recitation recordings", settingsDesc: "Recordings you make while practising. They stay on this device and are never uploaded or scored." },
   id: { settingsTitle: "Rekaman bacaanmu", settingsDesc: "Rekaman yang kamu buat saat berlatih. Tersimpan di perangkat ini saja dan tidak pernah diunggah atau dinilai." },
   ar: { settingsTitle: "تسجيلات تلاوتك", settingsDesc: "التسجيلات التي تصنعها أثناء التدريب. تبقى على هذا الجهاز ولا تُرفع ولا تُقيَّم أبدًا." },

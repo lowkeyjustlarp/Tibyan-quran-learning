@@ -68,9 +68,9 @@ export async function requestNotificationPermission(): Promise<PermissionState> 
  * (required on Android; its notificationclick opens data.url), else via the
  * page's Notification constructor. Never asks for permission.
  */
-export async function showReminderNotification({ title, body, url }: { title: string; body: string; url: string }): Promise<boolean> {
+export async function showReminderNotification({ title, body, url, tag = REMINDER_TAG }: { title: string; body: string; url: string; tag?: string }): Promise<boolean> {
   if (!notificationsSupported() || Notification.permission !== "granted") return false;
-  const options: NotificationOptions = { body, tag: REMINDER_TAG, icon: "/pwa-icon?size=192", data: { url } };
+  const options: NotificationOptions = { body, tag, icon: "/pwa-icon?size=192", data: { url } };
   try {
     if ("serviceWorker" in navigator) {
       const reg = await navigator.serviceWorker.getRegistration();

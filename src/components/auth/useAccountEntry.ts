@@ -22,6 +22,9 @@ export function useAccountEntry(next: string, lang: string) {
   /** null: nothing to finish; otherwise whether to import guest data once the account's store is ready. */
   const [importChoice, setImportChoice] = useState<boolean | null>(null);
   const finished = useRef(false);
+  /** The Google window is open. The page stays usable: that window may be hidden or already gone. */
+  const [waiting, setWaiting] = useState(false);
+  const attempt = useRef(0);
 
   // localStorage is only readable after mount.
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -44,12 +47,13 @@ export function useAccountEntry(next: string, lang: string) {
   }, [importChoice, status, dataStatus, storeKind, importGuestData, router, toast, lang, next]);
 
   useEffect(() => {
-    if (status === "user" && importChoice === null && !busy) router.replace(next);
-  }, [status, importChoice, busy, router, next]);
+    if (status === "user" && importChoice === null && !busy && !waiting) router.replace(next);
+  }, [status, importChoice, busy, waiting, router, next]);
 
-  /** Signs in with Google. Closing the Google window is not an error. */
+  /** Signs in with Google. Closing the Google window is not an error; calling again opens a new one. */
   const google = async () => {
-    setBusy(true);
+    const current = ++attempt.current;
+    setWaiting(true);
     try {
       const { isNew } = await signInWithGoogle();
       if (isNew) setImportChoice(hasGuest && bringGuest);
@@ -57,9 +61,9 @@ export function useAccountEntry(next: string, lang: string) {
       const code = (e as { code?: string })?.code;
       if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request" && code !== "auth/user-cancelled") throw e;
     } finally {
-      setBusy(false);
+      if (current === attempt.current) setWaiting(false);
     }
   };
 
-  return { hasGuest, bringGuest, setBringGuest, busy, setBusy, setImportChoice, google };
+  return { hasGuest, bringGuest, setBringGuest, busy, setBusy, setImportChoice, google, waiting };
 }

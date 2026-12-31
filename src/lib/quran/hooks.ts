@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { quran } from "./client";
-import type { SurahData, SurahMeta } from "./types";
+import { isExtraTranslation, withTranslation, type ExtraTranslation, type SurahData, type SurahMeta, type TranslationId } from "./types";
 
 type Async<T> = { data: T | null; error: string | null; loading: boolean };
 
@@ -20,7 +20,27 @@ export function useSurahList(): Async<SurahMeta[]> {
   return state;
 }
 
-export function useSurah(n: number | null): Async<SurahData> {
+/** A surah including the chosen translation. The Arabic never waits for the translation. */
+export function useSurah(n: number | null, translation: TranslationId): Async<SurahData> {
+  const base = useBaseSurah(n);
+  const id = n != null && isExtraTranslation(translation) ? translation : null;
+  const [extra, setExtra] = useState<{ id: string; n: number; data: ExtraTranslation | null } | null>(null);
+  useEffect(() => {
+    if (!id || n == null) return;
+    let alive = true;
+    quran
+      .getTranslation(id, n)
+      .catch(() => null)
+      .then((data) => alive && setExtra({ id, n, data }));
+    return () => {
+      alive = false;
+    };
+  }, [id, n]);
+  const data = useMemo(() => (base.data && id && extra?.id === id && extra.n === n ? withTranslation(base.data, id, extra.data) : base.data), [base.data, id, n, extra]);
+  return { ...base, data };
+}
+
+function useBaseSurah(n: number | null): Async<SurahData> {
   const [state, set] = useState<Async<SurahData> & { n: number | null }>({ data: null, error: null, loading: n != null, n });
   if (state.n !== n) set({ data: null, error: null, loading: n != null, n });
   useEffect(() => {

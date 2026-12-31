@@ -5,7 +5,7 @@ import { useUserData } from "@/lib/data/UserDataProvider";
 import { TEXT_TONES, type Preferences } from "@/lib/data/types";
 import { Icon } from "./icons";
 import { PalettePicker } from "./PalettePicker";
-import { TONE_LABELS, translate } from "@/lib/i18n";
+import { toneLabel, translate } from "@/lib/i18n";
 import { Segmented, cx } from "./ui";
 import { useMessages } from "@/lib/useMessages";
 import { shellMessages } from "@/messages/shell";
@@ -62,7 +62,7 @@ export function ThemeToggle({ className, align = "right" }: { className?: string
           <CSelect size="sm" aria-label={m("textStyle")} value={prefs.tone} onChange={(e) => save({ tone: e.target.value as Preferences["tone"] })}>
             {TEXT_TONES.map((v) => (
               <option key={v} value={v}>
-                {TONE_LABELS[prefs.uiLang][v]}
+                {toneLabel(prefs.uiLang, v)}
               </option>
             ))}
           </CSelect>

@@ -73,7 +73,7 @@ function Studio() {
     tabsRef.current?.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [mode, tabsRef]);
 
-  const { data: surah, error, loading } = useSurah(range.surah);
+  const { data: surah, error, loading } = useSurah(range.surah, prefs.translation);
   const ayahs = useMemo(() => {
     if (!surah) return [];
     const to = Math.min(range.to, surah.ayahCount);

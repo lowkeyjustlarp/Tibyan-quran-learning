@@ -3,13 +3,13 @@ import { buildSystemInstruction, toneInstruction } from "@/lib/tutor/prompt";
 import { tutorRequestSchema } from "@/lib/tutor/schema";
 import { TEXT_TONES } from "@/lib/data/types";
 
-import { translate, TONE_LABELS } from "@/lib/i18n";
+import { translate, toneLabel } from "@/lib/i18n";
 
 describe("text styles", () => {
   it("every style has labels in both languages and a sample line", () => {
     for (const tone of TEXT_TONES) {
-      expect(TONE_LABELS.en[tone]).toBeTruthy();
-      expect(TONE_LABELS.id[tone]).toBeTruthy();
+      expect(toneLabel("en", tone)).toBeTruthy();
+      expect(toneLabel("id", tone)).toBeTruthy();
       expect(translate("en", "tone.sample", tone)).not.toBe("tone.sample");
       expect(translate("id", "tone.sample", tone)).not.toBe("tone.sample");
     }

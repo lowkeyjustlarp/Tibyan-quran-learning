@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Shared UI primitives (src/components/ui.tsx) and the save-failure toast (UserDataProvider). */
-export const uiMessages = defineMessages({
+export const uiMessages = defineMessages("uiMessages", {
   en: {
     src_scripture: "Quran text",
     src_translation: "Translation",

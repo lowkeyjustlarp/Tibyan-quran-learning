@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** First-run onboarding: goals, level, language, time, style, details and first plan. */
-export const onboardingMessages = defineMessages({
+export const onboardingMessages = defineMessages("onboardingMessages", {
   en: {
     fMemTitle: "Memorisation",
     fMemDesc: "Commit new ayahs to memory, step by step.",

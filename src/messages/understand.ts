@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Understanding studio (/understand). */
-export const understandMessages = defineMessages({
+export const understandMessages = defineMessages("understandMessages", {
   en: {
     splash: "Loading the understanding studio…",
     toastNoMeaning: "This word has no verified meaning from the source, so it can't be saved.",

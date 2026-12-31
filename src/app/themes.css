@@ -7,8 +7,8 @@
 
 /* ─── Terminal: coder green-on-black, monospace everything ──────────────── */
 [data-palette="terminal"] {
-  --ui-font: var(--font-code), var(--font-naskh), ui-monospace, monospace;
-  --display-font: var(--font-code), var(--font-naskh), ui-monospace, monospace;
+  --ui-font: var(--font-code), var(--font-naskh), var(--font-bengali), ui-monospace, monospace;
+  --display-font: var(--font-code), var(--font-naskh), var(--font-bengali), ui-monospace, monospace;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%233ddc84' stroke-width='0.6' opacity='0.5'/%3E%3C/svg%3E");
   --pattern-size: 32px 32px;
   --glow: #3ddc84; --glow-rgb: 61 220 132; --glow-deep: #1f9d57; --glow-light: #b6ffd2; --glow-hover: #6cf0a6; --ivory: #d7f5df;
@@ -31,8 +31,8 @@
 
 /* ─── Neon: synthwave magenta and cyan ─────────────────────────────────── */
 [data-palette="neon"] {
-  --ui-font: var(--font-grotesk), var(--font-naskh), ui-sans-serif, system-ui, sans-serif;
-  --display-font: var(--font-grotesk), var(--font-naskh), ui-sans-serif, system-ui, sans-serif;
+  --ui-font: var(--font-grotesk), var(--font-naskh), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --display-font: var(--font-grotesk), var(--font-naskh), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 0H0V48' fill='none' stroke='%23ff3ea5' stroke-width='0.7' opacity='0.6'/%3E%3Ccircle cx='0' cy='0' r='1.6' fill='%2322e1ff'/%3E%3C/svg%3E");
   --pattern-size: 48px 48px;
   --glow: #ff3ea5; --glow-rgb: 255 62 165; --glow-deep: #c21d78; --glow-light: #7ff3ff; --glow-hover: #ff6cbc; --ivory: #f3e9ff;
@@ -50,8 +50,8 @@
 
 /* ─── Paper: newsprint black, white and red ────────────────────────────── */
 [data-palette="paper"] {
-  --ui-font: var(--font-serif), var(--font-naskh), Georgia, serif;
-  --display-font: var(--font-serif), var(--font-naskh), Georgia, serif;
+  --ui-font: var(--font-serif), var(--font-naskh), var(--font-bengali), Georgia, serif;
+  --display-font: var(--font-serif), var(--font-naskh), var(--font-bengali), Georgia, serif;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 10L10 0' stroke='%23888' stroke-width='0.5' opacity='0.5'/%3E%3C/svg%3E");
   --pattern-size: 10px 10px;
   --glow: #e5534b; --glow-rgb: 229 83 75; --glow-deep: #b3261e; --glow-light: #ffb3ad; --glow-hover: #ee7068; --ivory: #f3f1ea;
@@ -85,7 +85,7 @@
 
 /* ─── Arctic: cool polar blues and frost ───────────────────────────────── */
 [data-palette="arctic"] {
-  --display-font: var(--font-grotesk), var(--font-naskh), ui-sans-serif, system-ui, sans-serif;
+  --display-font: var(--font-grotesk), var(--font-naskh), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 4v32M4 20h32M8.7 8.7l22.6 22.6M31.3 8.7L8.7 31.3' stroke='%2388c0d0' stroke-width='0.5' opacity='0.45'/%3E%3C/svg%3E");
   --pattern-size: 40px 40px;
   --glow: #88c0d0; --glow-rgb: 136 192 208; --glow-deep: #5e81ac; --glow-light: #e5f4f8; --glow-hover: #a3d2df; --ivory: #eceff4;

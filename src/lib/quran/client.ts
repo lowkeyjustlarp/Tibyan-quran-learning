@@ -1,6 +1,6 @@
 "use client";
 import { reportFetchFailure } from "@/lib/offline/useOnline";
-import type { SearchRow, SurahData, SurahMeta } from "./types";
+import { extraTranslationPath, type ExtraTranslation, type ExtraTranslationId, type SearchRow, type SurahData, type SurahMeta } from "./types";
 
 /**
  * Static-snapshot Quran text provider. Data lives in /public/quran-data and is
@@ -10,6 +10,7 @@ import type { SearchRow, SurahData, SurahMeta } from "./types";
 export interface QuranTextProvider {
   listSurahs(): Promise<SurahMeta[]>;
   getSurah(n: number): Promise<SurahData>;
+  getTranslation(id: ExtraTranslationId, n: number): Promise<ExtraTranslation>;
   getSearchIndex(): Promise<SearchRow[]>;
 }
 
@@ -37,6 +38,7 @@ export const staticQuranProvider: QuranTextProvider = {
     if (!Number.isInteger(n) || n < 1 || n > 114) return Promise.reject(new Error("Surah number must be between 1 and 114."));
     return getJSON<SurahData>(`/quran-data/surah/${n}.json`);
   },
+  getTranslation: (id, n) => getJSON<ExtraTranslation>(`/quran-data/${extraTranslationPath(id, n)}`),
   getSearchIndex: () => getJSON<SearchRow[]>("/quran-data/search.json"),
 };
 

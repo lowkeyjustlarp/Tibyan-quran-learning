@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Daily plan titles, details and reasons (src/lib/plan.ts). Plurals use "one|other". */
-export const planMessages = defineMessages({
+export const planMessages = defineMessages("planMessages", {
   en: {
     surahN: "Surah {n}",
     reviewAll: "Review {n} passage|Review {n} passages",

@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Public site pages (about, privacy, contact) and the site footer. */
-export const siteMessages = defineMessages({
+export const siteMessages = defineMessages("siteMessages", {
   en: {
     footTagline: "Understand the Quran. Remember it for life.",
     footLearn: "Learn",

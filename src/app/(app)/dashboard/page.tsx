@@ -107,7 +107,7 @@ export default function Dashboard() {
           </div>
         </div>
         {/* Primary action: continue exactly where the learner left off; secondary: a 5-minute review. */}
-        <div className="relative mt-7 grid gap-3 md:grid-cols-[1.7fr_1fr]">
+        <div className="relative mt-7 grid grid-cols-1 gap-3 md:grid-cols-[1.7fr_1fr]">
           <Link href={continueHref} className="group flex min-h-[92px] items-center justify-between gap-4 rounded-2xl bg-gold p-5 text-forest-950 shadow-[0_18px_50px_-18px_rgb(var(--glow-rgb)/0.95)] transition hover:bg-[var(--glow-hover)] focus-visible:outline-offset-4">
             <span className="min-w-0">
               <span className="block text-[11px] font-bold uppercase tracking-[0.2em] opacity-70">{t("dash.continue")}</span>
@@ -139,7 +139,7 @@ export default function Dashboard() {
         )}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr]">
         {/* Today's plan */}
         <Card aria-labelledby="plan-title">
           <SectionTitle
@@ -271,7 +271,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
         {/* Weekly activity */}
         <Card className="md:col-span-2" aria-labelledby="week-title">
           <SectionTitle id="week-title" eyebrow={m("weekEyebrow")} title={m("weekTitle")} action={<Link href="/progress" className="text-xs font-semibold text-accent hover:underline">{m("allStats")}</Link>} />
@@ -306,7 +306,7 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
         {/* Recently studied */}
         <Card aria-labelledby="recent-title">
           <SectionTitle id="recent-title" eyebrow={m("recentEyebrow")} title={m("recentTitle")} />

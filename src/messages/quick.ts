@@ -1,6 +1,6 @@
 import { defineMessages } from "@/lib/messages";
 
-export const quickMessages = defineMessages({
+export const quickMessages = defineMessages("quickMessages", {
   en: {
     resumeAt: "Resume at ayah {n}", nextInPlan: "Next in today's plan",
     start: "5-minute review", startSub: "{n} passage · about {m} min|{n} passages · about {m} min", startNone: "Nothing waiting — practise something new",

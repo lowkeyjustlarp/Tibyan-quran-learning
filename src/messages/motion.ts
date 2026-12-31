@@ -1,6 +1,6 @@
 import { defineMessages } from "@/lib/messages";
 
-export const motionMessages = defineMessages({
+export const motionMessages = defineMessages("motionMessages", {
   en: { label: "Reduce motion", desc: "Turns off animations, the 3D scene's movement and decorative effects. Your device's reduce-motion setting is always respected too." },
   id: { label: "Kurangi gerakan", desc: "Mematikan animasi, gerakan adegan 3D, dan efek dekoratif. Pengaturan kurangi gerakan di perangkatmu juga selalu dihormati." },
   ar: { label: "تقليل الحركة", desc: "يوقف الرسوم المتحركة وحركة المشهد ثلاثي الأبعاد والمؤثرات الزخرفية. ويُحترم دائمًا إعداد تقليل الحركة في جهازك." },

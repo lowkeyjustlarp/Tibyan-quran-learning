@@ -67,14 +67,14 @@ export default async function Landing() {
   // Show the verified translation in the visitor's language when the snapshot has one.
   const trInfo = translationInfo(LANGUAGES[lang].translation);
   const [nameBefore, nameAfter] = t("nameTitle").split("{word}");
-  const nahl = await readSurah(16);
+  const nahl = await readSurah(16, trInfo.id);
   const verse = nahl.ayahs[88];
-  const ikhlas = await readSurah(112);
+  const ikhlas = await readSurah(112, trInfo.id);
   const tokens = verse.ar.split(" ");
   // Surahs whose first ayah lies in the 30th juz, derived from the verified snapshot.
   const juzAmma = [];
   for (let n = 78; n <= 114; n++) {
-    const s = await readSurah(n);
+    const s = await readSurah(n, trInfo.id);
     if (s.ayahs[0].juz === 30) juzAmma.push({ number: s.number, nameArabic: s.nameArabic, transliteration: s.transliteration, translation: s.translation, ayahCount: s.ayahCount });
   }
 

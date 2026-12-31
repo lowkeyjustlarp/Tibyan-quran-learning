@@ -4,6 +4,7 @@ import type { Ayah, SurahMeta, TranslationId } from "@/lib/quran/types";
 import { translationInfo } from "@/lib/quran/sources";
 import { Icon } from "@/components/icons";
 import { cx } from "@/components/ui";
+import { TranslationNotes } from "./TranslationNotes";
 import { AyahNumber } from "./AyahNumber";
 import { ayahCitation, copyText } from "./copy";
 import { useToast } from "@/components/Toast";
@@ -76,6 +77,7 @@ export function AyahView({ surah, ayah, translation, arabicSize, showTranslitera
       <p className="mt-4 max-w-3xl text-[15.5px] leading-[1.75] text-ink" lang={t.language}>
         {ayah.tr[translation]}
       </p>
+      <TranslationNotes ayah={ayah} translation={translation} />
       <p className="mt-1.5 text-[11px] text-ink-soft">{m("translationName", { name: t.name })}</p>
     </article>
   );

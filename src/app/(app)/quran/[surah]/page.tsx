@@ -4,7 +4,7 @@ import { use, useEffect, useMemo, useRef, useState } from "react";
 import { notFound } from "next/navigation";
 import { useSurah } from "@/lib/quran/hooks";
 import { useAyahAudio } from "@/lib/quran/useAyahAudio";
-import { TEXT_SOURCE, TRANSLATIONS, translationInfo } from "@/lib/quran/sources";
+import { TEXT_SOURCE, translationInfo, translationsFor } from "@/lib/quran/sources";
 import type { TranslationId } from "@/lib/quran/types";
 import { useUserData } from "@/lib/data/UserDataProvider";
 import { AyahView } from "@/components/quran/AyahView";
@@ -21,11 +21,13 @@ export default function SurahPage({ params }: { params: Promise<{ surah: string 
   const { surah: raw } = use(params);
   const n = Number(raw);
   if (!Number.isInteger(n) || n < 1 || n > 114) notFound();
-  const { data: surah, error, loading } = useSurah(n);
   const { prefs, data, updatePrefs, toggleBookmark, logSession } = useUserData();
   const toast = useToast();
   const m = useMessages(quranMsgs);
   const [translation, setTranslation] = useState<TranslationId>(prefs.translation);
+  const { data: surah, error, loading } = useSurah(n, translation);
+  /** Changes only with the surah, not when a translation finishes loading. */
+  const loadedSurah = surah?.number ?? null;
   const [jump, setJump] = useState("");
   const [hashAyah, setHashAyah] = useState<number | null>(null);
   const [cinema, setCinema] = useState<number | null>(null);
@@ -36,7 +38,7 @@ export default function SurahPage({ params }: { params: Promise<{ surah: string 
 
   // Scroll to #ayah-N once the text is loaded.
   useEffect(() => {
-    if (!surah) return;
+    if (!loadedSurah) return;
     const m = window.location.hash.match(/ayah-(\d+)/);
     if (m) {
       const a = Number(m[1]);
@@ -45,7 +47,7 @@ export default function SurahPage({ params }: { params: Promise<{ surah: string 
       setHashAyah(a);
       requestAnimationFrame(() => document.getElementById(`ayah-${a}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
     }
-  }, [surah]);
+  }, [loadedSurah]);
 
   // Follow the reciter.
   useEffect(() => {
@@ -60,7 +62,7 @@ export default function SurahPage({ params }: { params: Promise<{ surah: string 
     logRef.current = logSession;
   }, [logSession]);
   useEffect(() => {
-    if (!surah) return;
+    if (!loadedSurah) return;
     started.current = Date.now();
     seen.current = new Set();
     const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && seen.current.add(Number((e.target as HTMLElement).id.replace("ayah-", "")))), { threshold: 0.6 });
@@ -69,7 +71,7 @@ export default function SurahPage({ params }: { params: Promise<{ surah: string 
       const secs = (Date.now() - started.current) / 1000;
       if (secs < 30 || seen.current.size === 0) return;
       const nums = [...seen.current];
-      logRef.current({ type: "read", surah: surah.number, from: Math.min(...nums), to: Math.max(...nums), ayahs: nums.length, minutes: Math.max(1, Math.round(secs / 60)), mode: null }).catch(() => {});
+      logRef.current({ type: "read", surah: loadedSurah, from: Math.min(...nums), to: Math.max(...nums), ayahs: nums.length, minutes: Math.max(1, Math.round(secs / 60)), mode: null }).catch(() => {});
       started.current = Date.now();
       seen.current = new Set();
     };
@@ -80,7 +82,7 @@ export default function SurahPage({ params }: { params: Promise<{ surah: string 
       document.removeEventListener("visibilitychange", onHide);
       flush();
     };
-  }, [surah]);
+  }, [loadedSurah]);
 
   if (error) return <Notice tone="error" title={m("surahLoadError")}>{error}</Notice>;
   if (loading || !surah) return <Spinner label={m("loadingSurah")} />;
@@ -118,7 +120,7 @@ export default function SurahPage({ params }: { params: Promise<{ surah: string 
             <LinkButton href={`/memorize?surah=${surah.number}&from=1&to=${Math.min(surah.ayahCount, 5)}`} size="sm" variant="secondary" className="border-ivory/20 bg-transparent text-ivory hover:bg-white/5">
               <Icon.Brain className="h-3.5 w-3.5" /> {m("memorise")}
             </LinkButton>
-            <DownloadSurahButton surah={surah.number} ayahCount={surah.ayahCount} tone="dark" />
+            <DownloadSurahButton translation={translation} surah={surah.number} ayahCount={surah.ayahCount} tone="dark" />
           </div>
         </div>
       </header>
@@ -136,7 +138,7 @@ export default function SurahPage({ params }: { params: Promise<{ surah: string 
               updatePrefs({ translation: v }).catch(() => {});
             }}
           >
-            {TRANSLATIONS.map((x) => (
+            {translationsFor(m.lang).map((x) => (
               <option key={x.id} value={x.id}>
                 {x.name} ({x.languageName})
               </option>

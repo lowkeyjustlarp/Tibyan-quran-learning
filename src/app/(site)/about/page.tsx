@@ -22,7 +22,9 @@ export default async function About() {
         <li>
           {t("aboutArabic", { name: TEXT_SOURCE.name, provider: TEXT_SOURCE.provider })} {TEXT_SOURCE.license}
         </li>
-        <li>{t("aboutTranslations", { list: TRANSLATIONS.map((tr) => `${tr.name} (${tr.translator})`).join("; ") })}</li>
+        <li>
+          {t("aboutTranslations", { list: TRANSLATIONS.map((tr) => `${tr.languageName}: ${tr.translator} [${tr.via}]`).join("; ") })} <a href="https://tanzil.net/trans/">tanzil.net/trans</a> · <a href="https://quranenc.com">QuranEnc.com</a> · <a href="https://quran.com">Quran.com</a>
+        </li>
         <li>{t("aboutTafsir", { list: TAFSIRS.map((tf) => `${tf.name} — ${tf.author}`).join("; ") })}</li>
         <li>{t("aboutWbw")}</li>
         <li>{t("aboutRecitations", { list: RECITERS.map((r) => r.name).join(", ") })}</li>

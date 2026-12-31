@@ -1,6 +1,8 @@
 "use client";
 import { useUserData } from "@/lib/data/UserDataProvider";
 import type { TextTone, UiLang } from "@/lib/data/types";
+import type { CoreLang } from "@/lib/languages";
+import { localeText } from "@/lib/locales";
 
 /**
  * Interface strings. Navigation and the most-used labels are translated;
@@ -65,7 +67,7 @@ const en = {
 
 export type MsgKey = keyof typeof en;
 
-const dict: Record<UiLang, Partial<Record<MsgKey, string>>> = {
+const dict: Partial<Record<UiLang, Partial<Record<MsgKey, string>>>> = {
   en,
   id: {
     "dash.doneOf": "{a} dari {b} menit selesai",
@@ -701,11 +703,11 @@ const toned: Partial<Record<UiLang, Record<Exclude<TextTone, "friendly">, Partia
 };
 
 export function translate(lang: UiLang, key: MsgKey, tone: TextTone = "friendly", vars?: Record<string, string | number>): string {
-  const base = (tone !== "friendly" && toned[lang]?.[tone]?.[key]) || dict[lang]?.[key] || en[key] || key;
+  const base = (tone !== "friendly" && toned[lang]?.[tone]?.[key]) || dict[lang]?.[key] || localeText(lang, "i18n", key) || en[key] || key;
   return vars ? base.replace(/\{(\w+)\}/g, (_: string, k: string) => String(vars[k] ?? "")) : base;
 }
 
-export const TONE_LABELS: Record<UiLang, Record<TextTone, string>> = {
+const TONE_LABELS: Record<CoreLang, Record<TextTone, string>> = {
   en: { formal: "Formal", friendly: "Friendly", casual: "Casual", genalpha: "Gen Alpha", online: "Chronically online", poetic: "Poetic", pirate: "Pirate-ish", zen: "Zen" },
   id: { formal: "Formal", friendly: "Ramah", casual: "Gaul", genalpha: "Gen Alpha", online: "Terlalu online", poetic: "Puitis", pirate: "Bajak laut", zen: "Zen" },
   ar: { formal: "رسمي", friendly: "ودود", casual: "عفوي", genalpha: "جيل ألفا", online: "متصل دائمًا", poetic: "شاعري", pirate: "قرصان", zen: "هادئ" },
@@ -715,6 +717,9 @@ export const TONE_LABELS: Record<UiLang, Record<TextTone, string>> = {
   fr: { formal: "Soutenu", friendly: "Amical", casual: "Décontracté", genalpha: "Gen Alpha", online: "Trop en ligne", poetic: "Poétique", pirate: "Pirate", zen: "Zen" },
   es: { formal: "Formal", friendly: "Cercano", casual: "Informal", genalpha: "Gen Alpha", online: "Muy online", poetic: "Poético", pirate: "Pirata", zen: "Zen" },
 };
+
+export const toneLabel = (lang: UiLang, tone: TextTone): string =>
+  (TONE_LABELS as Partial<Record<UiLang, Record<TextTone, string>>>)[lang]?.[tone] ?? localeText(lang, "toneLabels", tone) ?? TONE_LABELS.en[tone];
 
 export function useT() {
   const { prefs } = useUserData();

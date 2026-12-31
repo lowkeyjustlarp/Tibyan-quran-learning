@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Error screen, 404 pages and the loading screen. */
-export const systemMessages = defineMessages({
+export const systemMessages = defineMessages("systemMessages", {
   en: {
     errEyebrow: "Something went wrong",
     errTitle: "This page stumbled.",

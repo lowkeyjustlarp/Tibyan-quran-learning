@@ -8,6 +8,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   turbopack: {
     rules: {
       "*.css": {
@@ -19,7 +20,8 @@ const nextConfig: NextConfig = {
   // The tutor route reads the verified Quran snapshot from disk; make sure it is
   // bundled with the serverless function on platforms such as Vercel.
   outputFileTracingIncludes: {
-    "/api/tutor": ["./public/quran-data/surah/**/*"],
+    "/api/tutor": ["./public/quran-data/surah/**/*", "./public/quran-data/tr/**/*"],
+    "/": ["./public/quran-data/surah/**/*", "./public/quran-data/tr/**/*"],
   },
   async headers() {
     return [

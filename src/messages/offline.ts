@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Offline status, surah downloads and the /offline page (src/components/offline, src/app/(app)/offline). */
-export const offlineMsgs = defineMessages({
+export const offlineMsgs = defineMessages("offlineMsgs", {
   en: {
     statusOffline: "Offline · your progress is saved on this device",
     statusOfflineSync: "Offline · your progress is saved on this device and will sync when you reconnect",

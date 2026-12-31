@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Public landing page, its auth buttons and the surah ring. */
-export const landingMessages = defineMessages({
+export const landingMessages = defineMessages("landingMessages", {
   en: {
     metaTitle: "TIBYAN — Go beyond memorization",
     navAria: "Site",

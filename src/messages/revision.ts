@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Smart revision page. Rating and status labels come from useT() (they follow the text style). */
-export const revisionMsgs = defineMessages({
+export const revisionMsgs = defineMessages("revisionMsgs", {
   en: {
     nextReviewToast: "Next review {rel} ({date}).",
     surahN: "Surah {n}",

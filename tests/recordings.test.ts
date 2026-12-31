@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { classifyMicError, formatBytes, formatDuration, groupByPassage, MAX_RECORDING_MS, passageKey, pickMimeType, type RecordingMeta } from "@/lib/recordings";
 import { recordingMsgs } from "@/messages/recording";
-import { UI_LANGS } from "@/lib/languages";
+import { CORE_LANGS } from "@/lib/languages";
 
 const rec = (id: string, surah: number, from: number, to: number, createdAt: string, size = 100): RecordingMeta => ({
   id,
@@ -72,7 +72,7 @@ describe("recordings helpers", () => {
   });
 
   it("never claims automated accuracy checks in any language", () => {
-    for (const l of UI_LANGS) {
+    for (const l of CORE_LANGS) {
       expect(recordingMsgs[l].noScoring.length).toBeGreaterThan(20);
       expect(recordingMsgs[l].mgrSummary).toContain("|");
       expect(recordingMsgs[l].deleteAllBody).toContain("|");

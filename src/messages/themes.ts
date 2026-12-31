@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Palette group labels and each palette's name + description, keyed by palette id (see PALETTES in src/lib/theme.ts). */
-export const themeMessages = defineMessages({
+export const themeMessages = defineMessages("themeMessages", {
   en: {
     group_heritage: "Heritage",
     group_modern: "Modern",

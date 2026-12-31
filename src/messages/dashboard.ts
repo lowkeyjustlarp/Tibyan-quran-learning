@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Dashboard page strings. Tone-dependent greetings and plan summary stay in useT() (src/lib/i18n.ts). */
-export const dashboardMessages = defineMessages({
+export const dashboardMessages = defineMessages("dashboardMessages", {
   en: {
     surahN: "Surah {n}",
     session_read: "Reading",

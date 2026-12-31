@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Reflection journal (/journal). */
-export const journalMessages = defineMessages({
+export const journalMessages = defineMessages("journalMessages", {
   en: {
     splash: "Opening your journal…",
     entryDeleted: "Entry deleted",

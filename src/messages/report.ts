@@ -1,6 +1,6 @@
 import { defineMessages } from "@/lib/messages";
 
-export const reportMessages = defineMessages({
+export const reportMessages = defineMessages("reportMessages", {
   en: {
     eyebrow: "Review", title: "Weekly report", description: "A summary of one week, calculated only from what you actually did. Quieter weeks are part of learning too.",
     prevWeek: "Previous week", nextWeek: "Next week", thisWeek: "This week", print: "Print or save as PDF",

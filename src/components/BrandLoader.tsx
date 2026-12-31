@@ -1,5 +1,6 @@
 import { cx } from "@/lib/cx";
-import { UI_LANGS, type UiLang } from "@/lib/languages";
+import { CORE_LANGS, LAZY_LANGS, type UiLang } from "@/lib/languages";
+import { BOOT_TEXT } from "@/messages/boot";
 import { systemMessages } from "@/messages/system";
 
 /** Shows one span per interface language, picked by CSS from the inherited <html lang> (no JS needed). */
@@ -12,6 +13,18 @@ const SHOW_FOR: Record<UiLang, string> = {
   ms: "[&:lang(ms)]:inline",
   fr: "[&:lang(fr)]:inline",
   es: "[&:lang(es)]:inline",
+  ru: "[&:lang(ru)]:inline",
+  de: "[&:lang(de)]:inline",
+  nl: "[&:lang(nl)]:inline",
+  pt: "[&:lang(pt)]:inline",
+  bs: "[&:lang(bs)]:inline",
+  sw: "[&:lang(sw)]:inline",
+  fa: "[&:lang(fa)]:inline",
+  hi: "[&:lang(hi)]:inline",
+  bn: "[&:lang(bn)]:inline",
+  zh: "[&:lang(zh)]:inline",
+  ja: "[&:lang(ja)]:inline",
+  ko: "[&:lang(ko)]:inline",
 };
 
 /**
@@ -32,6 +45,7 @@ export function BrandLoader({
   full?: boolean;
   className?: string;
 }) {
+  const texts: [UiLang, string][] = [...CORE_LANGS.map((l): [UiLang, string] => [l, systemMessages[l][labelKey]]), ...LAZY_LANGS.map((l): [UiLang, string] => [l, BOOT_TEXT[l][labelKey]])];
   const star = (r: number, inner: number) => {
     const pts: string[] = [];
     for (let i = 0; i < 16; i++) {
@@ -54,7 +68,7 @@ export function BrandLoader({
           <circle cx="50" cy="50" r="4" fill="currentColor" className="origin-center [animation:loader-pulse_1.4s_ease-in-out_infinite] [transform-box:fill-box]" />
         </svg>
       </div>
-      <p className="font-display text-sm tracking-[0.5em] text-ink" aria-hidden>
+      <p data-brand className="font-display text-sm tracking-[0.5em] text-ink" aria-hidden>
         {"TIBYAN".split("").map((ch, i) => (
           <span key={i} className="inline-block [animation:loader-letter_1.8s_ease-in-out_infinite]" style={{ animationDelay: `${i * 0.12}s` }}>
             {ch}
@@ -63,9 +77,9 @@ export function BrandLoader({
       </p>
       <p className="text-xs text-ink-soft">
         {label ??
-          UI_LANGS.map((l) => (
+          texts.map(([l, text]) => (
             <span key={l} className={cx("hidden", SHOW_FOR[l])}>
-              {systemMessages[l][labelKey]}
+              {text}
             </span>
           ))}
       </p>

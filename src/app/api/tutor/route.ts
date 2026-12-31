@@ -1,11 +1,11 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { ApiError, GoogleGenAI } from "@google/genai";
 import { tutorRequestSchema, MAX_BODY_BYTES, type TutorResponse, type TutorSource } from "@/lib/tutor/schema";
-import { SlidingWindowLimiter, TUTOR_WINDOW_MS, tutorLimitFromEnv } from "@/lib/tutor/rateLimit";
+import { clientKey, isSameSiteRequest, readLimited } from "@/lib/tutor/guard";
+import { SlidingWindowLimiter, TUTOR_WINDOW_MS, tutorGlobalLimitFromEnv, tutorLimitFromEnv } from "@/lib/tutor/rateLimit";
 import { buildContextPreamble, buildGroundingBlock, buildSystemInstruction } from "@/lib/tutor/prompt";
 import { attemptTimeout, TUTOR_BUDGET_MS } from "@/lib/tutor/budget";
 import { getTafsir, getWords, parseKey } from "@/lib/server/content";
+import { readSurah } from "@/lib/server/quranData";
 import { TEXT_SOURCE, TAFSIRS, WORDS_SOURCE, translationInfo } from "@/lib/quran/sources";
 import { langInfo } from "@/lib/languages";
 import type { SurahData } from "@/lib/quran/types";
@@ -14,15 +14,12 @@ import type { SurahData } from "@/lib/quran/types";
 export const maxDuration = 60;
 
 const limiter = new SlidingWindowLimiter(tutorLimitFromEnv(), TUTOR_WINDOW_MS);
+/** Caps total spending when many addresses are used at once. */
+const globalLimiter = new SlidingWindowLimiter(tutorGlobalLimitFromEnv(), TUTOR_WINDOW_MS);
 const DEFAULT_MODELS = "gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3.5-flash";
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
-
-function clientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  return (fwd?.split(",")[0] ?? req.headers.get("x-real-ip") ?? "local").trim();
-}
 
 function models(): string[] {
   return (process.env.GEMINI_MODEL || DEFAULT_MODELS)
@@ -35,19 +32,21 @@ export async function GET() {
   return json({ aiAvailable: Boolean(process.env.GEMINI_API_KEY), limitPerWindow: tutorLimitFromEnv(), windowMinutes: TUTOR_WINDOW_MS / 60000 });
 }
 
-async function loadSurah(n: number): Promise<SurahData> {
-  const file = path.join(process.cwd(), "public", "quran-data", "surah", `${n}.json`);
-  return JSON.parse(await readFile(file, "utf8")) as SurahData;
-}
-
 export async function POST(req: Request) {
   const startedAt = Date.now();
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey)
     return json({ error: "The AI tutor is not configured on this server. Limited study mode is still available.", code: "not_configured" }, 503);
 
-  const raw = await req.text();
-  if (raw.length > MAX_BODY_BYTES) return json({ error: "Request is too large.", code: "too_large" }, 413);
+  if (!isSameSiteRequest(req)) return json({ error: "Requests from other websites are not allowed.", code: "forbidden" }, 403);
+  if (!/^application\/json\b/i.test(req.headers.get("content-type") ?? "")) return json({ error: "Request body must be JSON.", code: "invalid" }, 415);
+
+  const rl = limiter.check(clientKey(req.headers));
+  if (!rl.allowed)
+    return json({ error: `You've reached the tutor's limit for now. Please try again in about ${Math.ceil(rl.retryAfter / 60)} minute(s).`, code: "rate_limited" }, 429, { "Retry-After": String(rl.retryAfter) });
+
+  const raw = await readLimited(req, MAX_BODY_BYTES);
+  if (raw === null) return json({ error: "Request is too large.", code: "too_large" }, 413);
   let parsedBody: unknown;
   try {
     parsedBody = JSON.parse(raw);
@@ -58,9 +57,9 @@ export async function POST(req: Request) {
   if (!parsed.success) return json({ error: parsed.error.issues[0]?.message ?? "Invalid request.", code: "invalid" }, 400);
   const body = parsed.data;
 
-  const rl = limiter.check(clientIp(req));
-  if (!rl.allowed)
-    return json({ error: `You've reached the tutor's limit for now. Please try again in about ${Math.ceil(rl.retryAfter / 60)} minute(s).`, code: "rate_limited" }, 429, { "Retry-After": String(rl.retryAfter) });
+  // Counted only for valid requests, so malformed ones cannot use up everyone's allowance.
+  const all = globalLimiter.check("all");
+  if (!all.allowed) return json({ error: "The tutor is very busy right now. Please try again in a few minutes.", code: "rate_limited" }, 429, { "Retry-After": String(all.retryAfter) });
 
   // Retrieve verified material on the server — client-supplied scripture is never trusted.
   const sources: TutorSource[] = [];
@@ -71,7 +70,7 @@ export async function POST(req: Request) {
     if (!key) return json({ error: "That ayah reference does not exist.", code: "invalid" }, 400);
     let surah: SurahData;
     try {
-      surah = await loadSurah(key.surah);
+      surah = await readSurah(key.surah, body.translation);
     } catch {
       return json({ error: "Verified Quran data is missing on the server. Run npm run data:quran.", code: "data_missing" }, 500);
     }
@@ -93,7 +92,7 @@ export async function POST(req: Request) {
     grounding = buildGroundingBlock({
       surah,
       ayah,
-      translation: { text: ayah.tr[body.translation], name: tInfo.name, translator: tInfo.translator },
+      translation: { text: ayah.tr[body.translation] ?? "", name: tInfo.name, translator: tInfo.translator },
       tafsir,
       words: words?.words ?? null,
     });

@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Daily study reminders: notification text, in-app banner, settings section. */
-export const remindersMessages = defineMessages({
+export const remindersMessages = defineMessages("remindersMessages", {
   en: {
     notifTitle: "Time for a little Quran",
     notifBody: "A few calm minutes with the Quran, whenever you're ready.",

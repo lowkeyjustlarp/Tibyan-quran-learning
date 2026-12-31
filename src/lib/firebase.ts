@@ -1,7 +1,7 @@
 "use client";
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
-import { getFirestore, initializeFirestore, memoryLocalCache, persistentLocalCache, persistentMultipleTabManager, type Firestore } from "firebase/firestore";
+import { clearIndexedDbPersistence, getFirestore, initializeFirestore, memoryLocalCache, persistentLocalCache, persistentMultipleTabManager, terminate, waitForPendingWrites, type Firestore } from "firebase/firestore";
 
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -46,4 +46,33 @@ export function firestore(): Firestore {
     }
   }
   return db;
+}
+
+/** True when every local change reached the server within `ms`. Call while still signed in. */
+export async function accountIsSynced(ms = 4000): Promise<boolean> {
+  if (!db) return true;
+  return Promise.race([
+    waitForPendingWrites(db).then(
+      () => true,
+      () => false,
+    ),
+    new Promise<boolean>((r) => setTimeout(() => r(false), ms)),
+  ]);
+}
+
+/**
+ * Removes the signed-out account's cached journal, progress and other records from this
+ * browser, so the next person using the device cannot read them. Call after signing out.
+ */
+export async function clearAccountCache(): Promise<void> {
+  if (!db) return;
+  const old = db;
+  db = null;
+  try {
+    await terminate(old);
+    await clearIndexedDbPersistence(old);
+  } catch (e) {
+    // Another open TIBYAN tab still holds the cache.
+    console.warn("[tibyan] Could not clear the local account cache", e);
+  }
 }

@@ -12,7 +12,7 @@ import {
   signOut as fbSignOut,
   updateProfile,
 } from "firebase/auth";
-import { firebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
+import { accountIsSynced, clearAccountCache, firebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
 import { msg } from "@/lib/messages";
 import { uiMessages } from "@/messages/ui";
 import { authMessages } from "@/messages/auth";
@@ -119,9 +119,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     localStorage.removeItem(GUEST_KEY);
-    if (isFirebaseConfigured && firebaseAuth().currentUser) await fbSignOut(firebaseAuth());
+    const hadAccount = isFirebaseConfigured && !!firebaseAuth().currentUser;
+    // Changes made offline exist only in the cache: keep it if they have not been uploaded yet.
+    const synced = hadAccount && (await accountIsSynced());
+    if (hadAccount) await fbSignOut(firebaseAuth());
     setUser(null);
     setStatus("signedOut");
+    if (synced) await clearAccountCache();
   }, []);
 
   const deleteAccount = useCallback(async () => {
@@ -130,6 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await deleteUser(u);
     setUser(null);
     setStatus("signedOut");
+    await clearAccountCache();
   }, []);
 
   const value = useMemo(

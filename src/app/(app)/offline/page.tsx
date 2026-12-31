@@ -71,7 +71,7 @@ export default function OfflinePage() {
   const redownload = async (e: DownloadEntry, audio: boolean) => {
     setRowBusy((b) => ({ ...b, [e.surah]: null }));
     try {
-      await downloadSurah(e.surah, { includeAudio: audio, reciter: audio ? (e.audio && e.reciter ? e.reciter : reciter.id) : undefined, onProgress: (p) => setRowBusy((b) => ({ ...b, [e.surah]: p })) });
+      await downloadSurah(e.surah, { translation: prefs.translation, includeAudio: audio, reciter: audio ? (e.audio && e.reciter ? e.reciter : reciter.id) : undefined, onProgress: (p) => setRowBusy((b) => ({ ...b, [e.surah]: p })) });
       toast(m("downloaded", { n: e.surah }), "success");
     } catch (err) {
       fail(err);
@@ -100,6 +100,7 @@ export default function OfflinePage() {
     abort.current = new AbortController();
     try {
       const res = await downloadForRevision(reviewSurahs, {
+        translation: prefs.translation,
         includeAudio: reviewAudio,
         reciter: reciter.id,
         signal: abort.current.signal,

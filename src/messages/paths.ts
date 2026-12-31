@@ -4,7 +4,7 @@ import { defineMessages } from "@/lib/messages";
  * Built-in learning path content (titles, summaries, step titles/descriptions).
  * Keys: "<pathId>.title" | "<pathId>.summary" | "<stepId>.title" | "<stepId>.desc" | "level.<Level>".
  */
-export const pathContent = defineMessages({
+export const pathContent = defineMessages("pathContent", {
   en: {
     "level.Beginner": "Beginner",
     "level.All levels": "All levels",
@@ -706,7 +706,7 @@ export const pathContent = defineMessages({
 export type PathContentKey = keyof typeof pathContent.en;
 
 /** Learning paths page UI. */
-export const pathsMessages = defineMessages({
+export const pathsMessages = defineMessages("pathsMessages", {
   en: {
     loading: "Loading paths…",
     notFoundTitle: "Path not found",

@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** AI tutor page. */
-export const tutorMessages = defineMessages({
+export const tutorMessages = defineMessages("tutorMessages", {
   en: {
     loading: "Loading tutor…",
     errReach: "Could not reach the tutor service.",
@@ -669,7 +669,7 @@ export const tutorMessages = defineMessages({
 });
 
 /** Non-AI study tools on the tutor page. */
-export const studyToolsMessages = defineMessages({
+export const studyToolsMessages = defineMessages("studyToolsMessages", {
   en: {
     toolLabel: "Study tool",
     toolCard: "Study card",

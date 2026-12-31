@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** App shell, learner gate and theme menu (AppShell, RequireLearner, ThemeToggle). */
-export const shellMessages = defineMessages({
+export const shellMessages = defineMessages("shellMessages", {
   en: {
     guestLearner: "Guest learner",
     learner: "Learner",

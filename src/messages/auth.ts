@@ -1,7 +1,7 @@
 import { defineMessages } from "@/lib/messages";
 
 /** Sign-in, sign-up, guest mode and Firebase auth errors. */
-export const authMessages = defineMessages({
+export const authMessages = defineMessages("authMessages", {
   en: {
     errInvalidEmail: "That email address doesn't look right.",
     errEmailInUse: "An account with this email already exists. Try signing in.",
@@ -48,6 +48,7 @@ export const authMessages = defineMessages({
     toastMoveFailed: "Could not move guest progress: {error}",
     unknownError: "unknown error",
     googleBtn: "Continue with Google",
+    googleWaiting: "Finish signing in in the Google window. Can't see it? Look behind this window, or press the button again.",
     bringGuestGoogle: "If this creates a new account, move my guest progress from this browser into it.",
     errPopupBlocked: "Your browser blocked the Google window. Allow pop-ups for this site and try again.",
     errDomain: "Google sign-in isn't allowed on this web address yet. The site owner needs to add it to Firebase's authorized domains.",
@@ -104,6 +105,7 @@ export const authMessages = defineMessages({
     toastMoveFailed: "Tidak dapat memindahkan progres tamu: {error}",
     unknownError: "kesalahan tidak diketahui",
     googleBtn: "Lanjutkan dengan Google",
+    googleWaiting: "Selesaikan proses masuk di jendela Google. Tidak kelihatan? Cek di balik jendela ini, atau tekan tombolnya sekali lagi.",
     bringGuestGoogle: "Jika ini membuat akun baru, pindahkan progres tamu saya di peramban ini ke sana.",
     errPopupBlocked: "Peramban Anda memblokir jendela Google. Izinkan pop-up untuk situs ini lalu coba lagi.",
     errDomain: "Masuk dengan Google belum diizinkan di alamat situs ini. Pengelola situs perlu menambahkannya ke domain resmi di Firebase.",
@@ -160,6 +162,7 @@ export const authMessages = defineMessages({
     toastMoveFailed: "تعذّر نقل تقدّم الضيف: {error}",
     unknownError: "خطأ غير معروف",
     googleBtn: "المتابعة باستخدام Google",
+    googleWaiting: "أكمل تسجيل الدخول في نافذة Google. لا تراها؟ ابحث خلف هذه النافذة، أو اضغط الزر مرة أخرى.",
     bringGuestGoogle: "إذا أدى ذلك إلى إنشاء حساب جديد، فانقل إليه تقدّمي كضيف من هذا المتصفح.",
     errPopupBlocked: "حظر متصفحك نافذة Google. اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مجددًا.",
     errDomain: "تسجيل الدخول عبر Google غير مسموح به بعد على عنوان هذا الموقع. على مالك الموقع إضافته إلى النطاقات المعتمدة في Firebase.",
@@ -216,6 +219,7 @@ export const authMessages = defineMessages({
     toastMoveFailed: "مہمان پیش رفت منتقل نہیں ہو سکی: {error}",
     unknownError: "نامعلوم خرابی",
     googleBtn: "Google کے ساتھ جاری رکھیں",
+    googleWaiting: "Google کی ونڈو میں سائن اِن مکمل کریں۔ نظر نہیں آ رہی؟ اس ونڈو کے پیچھے دیکھیں، یا بٹن دوبارہ دبائیں۔",
     bringGuestGoogle: "اگر اس سے نیا اکاؤنٹ بنے تو اس براؤزر کی میری مہمان پیش رفت اس میں منتقل کر دیں۔",
     errPopupBlocked: "آپ کے براؤزر نے Google کی ونڈو روک دی ہے۔ اس سائٹ کے لیے پاپ اپ کی اجازت دیں اور دوبارہ کوشش کریں۔",
     errDomain: "اس ویب پتے پر Google سے سائن اِن کی ابھی اجازت نہیں ہے۔ سائٹ کے مالک کو اسے Firebase کے مجاز ڈومینز میں شامل کرنا ہوگا۔",
@@ -272,6 +276,7 @@ export const authMessages = defineMessages({
     toastMoveFailed: "Misafir ilerlemesi taşınamadı: {error}",
     unknownError: "bilinmeyen hata",
     googleBtn: "Google ile devam et",
+    googleWaiting: "Girişi Google penceresinde tamamlayın. Göremiyor musunuz? Bu pencerenin arkasına bakın veya düğmeye tekrar basın.",
     bringGuestGoogle: "Bu işlem yeni bir hesap oluşturursa, bu tarayıcıdaki misafir ilerlememi oraya taşı.",
     errPopupBlocked: "Tarayıcınız Google penceresini engelledi. Bu site için açılır pencerelere izin verip tekrar deneyin.",
     errDomain: "Bu web adresinde Google ile girişe henüz izin verilmiyor. Site sahibinin adresi Firebase yetkili alan adlarına eklemesi gerekir.",
@@ -328,6 +333,7 @@ export const authMessages = defineMessages({
     toastMoveFailed: "Tidak dapat memindahkan kemajuan tetamu: {error}",
     unknownError: "ralat tidak diketahui",
     googleBtn: "Teruskan dengan Google",
+    googleWaiting: "Selesaikan log masuk dalam tetingkap Google. Tidak nampak? Lihat di belakang tetingkap ini, atau tekan butang sekali lagi.",
     bringGuestGoogle: "Jika ini mencipta akaun baharu, pindahkan kemajuan tetamu saya dalam pelayar ini ke dalamnya.",
     errPopupBlocked: "Pelayar anda menyekat tetingkap Google. Benarkan tetingkap timbul untuk laman ini dan cuba lagi.",
     errDomain: "Log masuk Google belum dibenarkan pada alamat web ini. Pemilik laman perlu menambahkannya pada domain yang dibenarkan di Firebase.",
@@ -384,6 +390,7 @@ export const authMessages = defineMessages({
     toastMoveFailed: "Impossible de transférer la progression d'invité : {error}",
     unknownError: "erreur inconnue",
     googleBtn: "Continuer avec Google",
+    googleWaiting: "Terminez la connexion dans la fenêtre Google. Vous ne la voyez pas ? Regardez derrière cette fenêtre ou appuyez à nouveau sur le bouton.",
     bringGuestGoogle: "Si cela crée un nouveau compte, y transférer ma progression d'invité de ce navigateur.",
     errPopupBlocked: "Votre navigateur a bloqué la fenêtre Google. Autorisez les fenêtres pop-up pour ce site et réessayez.",
     errDomain: "La connexion Google n'est pas encore autorisée sur cette adresse web. Le propriétaire du site doit l'ajouter aux domaines autorisés de Firebase.",
@@ -440,6 +447,7 @@ export const authMessages = defineMessages({
     toastMoveFailed: "No se pudo pasar el progreso de invitado: {error}",
     unknownError: "error desconocido",
     googleBtn: "Continuar con Google",
+    googleWaiting: "Termina de iniciar sesión en la ventana de Google. ¿No la ves? Mira detrás de esta ventana o pulsa el botón otra vez.",
     bringGuestGoogle: "Si esto crea una cuenta nueva, pasar a ella mi progreso de invitado de este navegador.",
     errPopupBlocked: "Tu navegador bloqueó la ventana de Google. Permite las ventanas emergentes para este sitio y vuelve a intentarlo.",
     errDomain: "El inicio de sesión con Google aún no está permitido en esta dirección web. El propietario del sitio debe añadirla a los dominios autorizados de Firebase.",

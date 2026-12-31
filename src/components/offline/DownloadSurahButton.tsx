@@ -6,6 +6,7 @@ import { Button, Dialog, cx } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { useToast } from "@/components/Toast";
 import { useUserData } from "@/lib/data/UserDataProvider";
+import type { TranslationId } from "@/lib/quran/types";
 import { RECITERS } from "@/lib/quran/sources";
 import { downloadSurah, offlineSupported, removeSurah, useDownloads, type DownloadProgress } from "@/lib/offline/downloads";
 import { useOnline } from "@/lib/offline/useOnline";
@@ -27,7 +28,7 @@ export function progressLabel(m: (key: OfflineKey, vars?: Vars) => string, p: Do
  * Saves one surah (text, page and optionally recitation) for offline use.
  * `tone="dark"` matches the surah page's dark header.
  */
-export function DownloadSurahButton({ surah, ayahCount, tone = "light", className }: { surah: number; ayahCount: number; tone?: "light" | "dark"; className?: string }) {
+export function DownloadSurahButton({ surah, ayahCount, translation, tone = "light", className }: { surah: number; translation?: TranslationId; ayahCount: number; tone?: "light" | "dark"; className?: string }) {
   const m = useMessages(offlineMsgs);
   const toast = useToast();
   const online = useOnline();
@@ -58,7 +59,7 @@ export function DownloadSurahButton({ surah, ayahCount, tone = "light", classNam
     setProgress(null);
     abort.current = new AbortController();
     try {
-      await downloadSurah(surah, { includeAudio: withAudio, reciter: reciter.id, onProgress: setProgress, signal: abort.current.signal });
+      await downloadSurah(surah, { includeAudio: withAudio, reciter: reciter.id, translation: translation ?? prefs.translation, onProgress: setProgress, signal: abort.current.signal });
       toast(m("downloaded", { n: surah }), "success");
     } catch (e) {
       if ((e as Error).name !== "AbortError") toast(m("failed", { reason: e instanceof Error ? e.message : String(e) }), "error");

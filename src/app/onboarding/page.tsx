@@ -6,7 +6,7 @@ import { useUserData } from "@/lib/data/UserDataProvider";
 import { useSurahList } from "@/lib/quran/hooks";
 import { generateDailyPlan } from "@/lib/plan";
 import type { GoalFocus, LearningStyle, Level, Preferences, UiLang } from "@/lib/data/types";
-import { TRANSLATIONS } from "@/lib/quran/sources";
+import { translationsFor } from "@/lib/quran/sources";
 import { LANGUAGES, UI_LANGS } from "@/lib/languages";
 import { applyLanguage } from "@/lib/theme";
 import type { TranslationId } from "@/lib/quran/types";
@@ -121,7 +121,7 @@ function Onboarding() {
           </Field>
           <Field label={t("translationLabel")} htmlFor="ob-tr">
             <Select id="ob-tr" value={draft.translation} onChange={(e) => set({ translation: e.target.value as TranslationId })}>
-              {TRANSLATIONS.map((t) => (
+              {translationsFor(draft.uiLang).map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name} — {t.languageName}
                 </option>

@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { useUserData } from "@/lib/data/UserDataProvider";
 import { Button, Notice } from "./ui";
 import { BrandLoader } from "./BrandLoader";
-import { useMessages } from "@/lib/useMessages";
+import { useLocaleReady, useMessages } from "@/lib/useMessages";
 import { shellMessages } from "@/messages/shell";
 
 export function Splash({ label }: { label?: string }) {
@@ -20,6 +20,7 @@ export function RequireLearner({ children, allowNotOnboarded = false }: { childr
   const router = useRouter();
   const path = usePathname();
   const m = useMessages(shellMessages);
+  const localeReady = useLocaleReady(prefs.uiLang);
 
   useEffect(() => {
     if (auth === "signedOut") router.replace(`/login?next=${encodeURIComponent(path)}`);
@@ -40,7 +41,7 @@ export function RequireLearner({ children, allowNotOnboarded = false }: { childr
         </Button>
       </div>
     );
-  if (auth === "loading" || auth === "signedOut" || status !== "ready") return <Splash />;
+  if (auth === "loading" || auth === "signedOut" || status !== "ready" || !localeReady) return <Splash />;
   if (!prefs.onboarded && !allowNotOnboarded) return <Splash />;
   return <>{children}</>;
 }
