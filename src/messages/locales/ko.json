@@ -50,6 +50,7 @@
   "googlePreparing": "Google 로그인을 준비하고 있어요…",
   "errGoogleLoad": "Google 로그인을 불러오지 못했어요. 광고 차단기, 개인정보 보호 설정 또는 느린 연결 때문일 수 있어요. 이 사이트에서 차단기를 끄고 버튼을 다시 눌러 주세요.",
   "errGoogleClosed": "로그인이 끝나기 전에 Google 창이 닫혔어요. 다시 시도하려면 버튼을 눌러 주세요.",
+  "googleBlockerHint": "광고 차단기를 사용 중인가요? Google 창이 열리지 않으면 이 사이트에서 꺼 주세요.",
   "errPopupBlocked": "브라우저가 Google 창을 차단했어요. 이 사이트의 팝업을 허용하고 다시 시도해 주세요.",
   "errDomain": "이 웹 주소에서는 아직 Google 로그인이 허용되지 않아요. 사이트 소유자가 Firebase의 승인된 도메인에 이 주소를 추가해야 해요.",
   "errOtherMethod": "이 이메일은 이미 다른 로그인 방법을 사용하고 있어요. 그 방법으로 로그인해 주세요.",

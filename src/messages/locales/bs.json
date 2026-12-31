@@ -50,6 +50,7 @@
   "googlePreparing": "Pripremamo Google prijavu…",
   "errGoogleLoad": "Google prijava se nije mogla učitati. Možda je sprečava blokator reklama, postavka privatnosti ili spora veza. Isključite blokator za ovu stranicu, pa ponovo pritisnite dugme.",
   "errGoogleClosed": "Google prozor se zatvorio prije završetka prijave. Pritisnite dugme da pokušate ponovo.",
+  "googleBlockerHint": "Koristite blokator reklama? Isključite ga za ovu stranicu ako se Google prozor ne otvori.",
   "errPopupBlocked": "Vaš preglednik je blokirao Google prozor. Dozvolite iskačuće prozore za ovu stranicu i pokušajte ponovo.",
   "errDomain": "Prijava putem Googlea još nije dozvoljena na ovoj web-adresi. Vlasnik stranice treba je dodati među ovlaštene domene u Firebaseu.",
   "errOtherMethod": "Ova e-pošta već koristi drugi način prijave. Prijavite se na taj način.",

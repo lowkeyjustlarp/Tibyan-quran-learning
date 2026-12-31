@@ -50,6 +50,7 @@
   "googlePreparing": "Tunaandaa kuingia kwa Google…",
   "errGoogleLoad": "Kuingia kwa Google hakukuweza kupakiwa. Huenda kizuia matangazo, mpangilio wa faragha au muunganisho wa polepole unakuzuia. Zima kizuizi hicho kwa tovuti hii, kisha ubonyeze kitufe tena.",
   "errGoogleClosed": "Dirisha la Google lilifungwa kabla ya kumaliza kuingia. Bonyeza kitufe ili ujaribu tena.",
+  "googleBlockerHint": "Unatumia kizuia matangazo? Kizime kwa tovuti hii ikiwa dirisha la Google halifunguki.",
   "errPopupBlocked": "Kivinjari chako kimezuia dirisha la Google. Ruhusu madirisha ibukizi kwa tovuti hii kisha ujaribu tena.",
   "errDomain": "Kuingia kwa Google bado hakuruhusiwi kwenye anwani hii ya wavuti. Mmiliki wa tovuti anahitaji kuiongeza kwenye vikoa vilivyoidhinishwa vya Firebase.",
   "errOtherMethod": "Barua pepe hii tayari inatumia njia nyingine ya kuingia. Tafadhali ingia kwa njia hiyo.",

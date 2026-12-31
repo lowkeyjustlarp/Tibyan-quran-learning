@@ -50,6 +50,7 @@
   "googlePreparing": "Preparando o acesso com o Google…",
   "errGoogleLoad": "Não foi possível carregar o acesso com o Google. Um bloqueador de anúncios, uma configuração de privacidade ou uma conexão lenta pode estar impedindo. Desative o bloqueador para este site e pressione o botão de novo.",
   "errGoogleClosed": "A janela do Google foi fechada antes de concluir o acesso. Pressione o botão para tentar de novo.",
+  "googleBlockerHint": "Usa um bloqueador de anúncios? Desative-o para este site se a janela do Google não abrir.",
   "errPopupBlocked": "Seu navegador bloqueou a janela do Google. Permita pop-ups para este site e tente de novo.",
   "errDomain": "O acesso com o Google ainda não é permitido neste endereço. O responsável pelo site precisa adicioná-lo aos domínios autorizados do Firebase.",
   "errOtherMethod": "Este e-mail já usa outro método de acesso. Entre com esse método.",

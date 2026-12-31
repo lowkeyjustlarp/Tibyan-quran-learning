@@ -50,6 +50,7 @@
   "googlePreparing": "Inloggen met Google wordt voorbereid…",
   "errGoogleLoad": "Inloggen met Google kon niet worden geladen. Misschien houdt een adblocker, privacy-instelling of trage verbinding het tegen. Zet de blocker uit voor deze site en druk nog eens op de knop.",
   "errGoogleClosed": "Het Google-venster werd gesloten voordat het inloggen klaar was. Druk op de knop om het opnieuw te proberen.",
+  "googleBlockerHint": "Gebruik je een adblocker? Zet hem uit voor deze site als het Google-venster niet opent.",
   "errPopupBlocked": "Je browser heeft het Google-venster geblokkeerd. Sta pop-ups toe voor deze site en probeer het opnieuw.",
   "errDomain": "Inloggen met Google is op dit webadres nog niet toegestaan. De eigenaar van de site moet het toevoegen aan de geautoriseerde domeinen van Firebase.",
   "errOtherMethod": "Dit e-mailadres gebruikt al een andere inlogmethode. Log in met die methode.",

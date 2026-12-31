@@ -11,6 +11,8 @@ export function GoogleButton({ google, helper, waiting, disabled }: { google: ()
   const t = useMessages(authMessages);
   const [error, setError] = useState<string | null>(null);
   const preparing = helper === "loading";
+  // A blocked helper is reported straight away, before the learner presses a button that cannot work.
+  const problem = error ?? (helper === "failed" ? t("errGoogleLoad") : null);
 
   const start = async () => {
     setError(null);
@@ -38,11 +40,13 @@ export function GoogleButton({ google, helper, waiting, disabled }: { google: ()
           {t("googleWaiting")}
         </p>
       )}
-      {error && !waiting && (
+      {problem && !waiting && !preparing && (
         <div className="mt-3">
-          <Notice tone="error">{error}</Notice>
+          <Notice tone="error">{problem}</Notice>
         </div>
       )}
+      {/* Some blockers close the window without any error, so this always shows. errGoogleLoad already says it. */}
+      {helper !== "failed" && <p className="mt-3 text-center text-xs leading-relaxed text-ink-soft">{t("googleBlockerHint")}</p>}
     </>
   );
 }

@@ -41,7 +41,7 @@ export function useAccountEntry(next: string, lang: string) {
   }, [prepareGoogle]);
 
   useEffect(() => {
-    // A failure only shows once the learner presses the button, which tries again.
+    // GoogleButton reports a failure; pressing the button tries again.
     // State changes only after the helper settles.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (firebaseEnabled) loadGoogle().catch(() => {});
