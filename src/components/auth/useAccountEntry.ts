@@ -52,7 +52,15 @@ export function useAccountEntry(next: string, lang: string) {
   useEffect(() => setHasGuest(guestHasData()), [guestHasData]);
 
   useEffect(() => {
-    if (importChoice === null || finished.current || status !== "user" || dataStatus !== "ready" || storeKind !== "firestore") return;
+    if (importChoice === null || finished.current || status !== "user" || storeKind !== "firestore") return;
+    if (dataStatus === "error") {
+      // Signed in, but the account's data did not load. The next page says why and offers a retry;
+      // guest progress stays in this browser.
+      finished.current = true;
+      router.replace(next);
+      return;
+    }
+    if (dataStatus !== "ready") return;
     finished.current = true;
     (async () => {
       if (importChoice) {
