@@ -1,11 +1,14 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import type { Ayah, SurahMeta, TranslationId } from "@/lib/quran/types";
 import { translationInfo } from "@/lib/quran/sources";
 import { Icon } from "@/components/icons";
 import { cx } from "@/components/ui";
 import { TranslationNotes } from "./TranslationNotes";
 import { AyahNumber } from "./AyahNumber";
+import { AyahCardDialog } from "@/components/share/AyahCardDialog";
+import { toolMsgs } from "@/messages/tools";
 import { ayahCitation, copyText } from "./copy";
 import { useToast } from "@/components/Toast";
 import { useMessages } from "@/lib/useMessages";
@@ -27,6 +30,8 @@ interface Props {
 export function AyahView({ surah, ayah, translation, arabicSize, showTransliteration, bookmarked, playing, onPlay, onBookmark, highlighted }: Props) {
   const toast = useToast();
   const m = useMessages(quranMsgs);
+  const tool = useMessages(toolMsgs);
+  const [card, setCard] = useState(false);
   const t = translationInfo(translation);
   const key = `${surah.number}:${ayah.n}`;
   const iconBtn = "inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-soft transition hover:bg-surface-2 hover:text-ink";
@@ -61,6 +66,9 @@ export function AyahView({ surah, ayah, translation, arabicSize, showTranslitera
           >
             <Icon.Copy className="h-4 w-4" />
           </button>
+          <button className={iconBtn} onClick={() => setCard(true)} aria-label={tool("cardAyah", { n: ayah.n })}>
+            <Icon.Share className="h-4 w-4" />
+          </button>
           <Link className={iconBtn} href={`/understand?key=${key}`} aria-label={m("studyAyah", { n: ayah.n })}>
             <Icon.Lamp className="h-4 w-4" />
           </Link>
@@ -82,6 +90,7 @@ export function AyahView({ surah, ayah, translation, arabicSize, showTranslitera
       </p>
       <TranslationNotes ayah={ayah} translation={translation} />
       <p className="mt-1.5 text-[11px] text-ink-soft">{m("translationName", { name: t.name })}</p>
+      {card && <AyahCardDialog surah={surah} ayah={ayah} translation={translation} onClose={() => setCard(false)} />}
     </article>
   );
 }

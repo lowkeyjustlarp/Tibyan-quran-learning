@@ -20,6 +20,7 @@ import { Icon } from "@/components/icons";
 import { useToast } from "@/components/Toast";
 import { useMessages } from "@/lib/useMessages";
 import { memorizeMsgs } from "@/messages/memorize";
+import { toolMsgs } from "@/messages/tools";
 
 type MemoKey = keyof (typeof memorizeMsgs)["en"];
 const MODES: { id: PracticeMode; label: MemoKey; desc: MemoKey }[] = [
@@ -37,6 +38,7 @@ function Studio() {
   const router = useRouter();
   const t = useT();
   const m = useMessages(memorizeMsgs);
+  const tool = useMessages(toolMsgs);
   const toast = useToast();
   const { prefs, data, savePractice, savePosition, updatePrefs, recordMistake } = useUserData();
   const marks = useMistakeMarks("practice");
@@ -167,6 +169,11 @@ function Studio() {
         eyebrow={t("nav.memorize")}
         title={m("title")}
         description={m("desc")}
+        actions={
+          <LinkButton href="/connect" variant="secondary" size="sm">
+            <Icon.Link className="h-4 w-4" /> {tool("cxTitle")}
+          </LinkButton>
+        }
       />
 
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">

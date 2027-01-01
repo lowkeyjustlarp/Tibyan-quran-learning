@@ -1,5 +1,6 @@
 "use client";
 import { OfflineStatus } from "@/components/offline/OfflineStatus";
+import { QuickJump, QuickJumpButton } from "@/components/QuickJump";
 import { PomodoroChip } from "@/components/pomodoro/PomodoroChip";
 import { PomodoroRunner } from "@/components/pomodoro/PomodoroRunner";
 import { ReminderRunner } from "@/components/reminders/ReminderRunner";
@@ -70,7 +71,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pageTitle = currentItem ? label(currentItem.label) : isActivePath(path, "/dashboard") ? n("today") : isActivePath(path, "/settings") ? n("settings") : null;
   const { container: navList, indicator: navPill } = useSlidingIndicator<HTMLUListElement, HTMLLIElement>('[aria-current="page"]', path);
   useEffect(() => {
-    if (pageTitle) document.title = `${pageTitle} · TIBYAN`;
+    if (!pageTitle) return;
+    const want = `${pageTitle} · TIBYAN`;
+    const apply = () => {
+      if (document.title !== want) document.title = want;
+    };
+    apply();
+    // Next.js writes the default title a moment after a client navigation.
+    const mo = new MutationObserver(apply);
+    mo.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => mo.disconnect();
   }, [pageTitle]);
   const name = prefs.displayName || user?.displayName || (status === "guest" ? m("guestLearner") : user?.email) || m("learner");
 
@@ -111,6 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Logo href="/dashboard" />
         </div>
         <nav className="flex-1 overflow-y-auto px-3 pb-3" aria-label={m("mainNav")}>
+          <QuickJumpButton className="mb-3" />
           <ul ref={navList} className="relative">
             <li ref={navPill} className="seg-pill pointer-events-none absolute left-0 top-0 rounded-lg bg-surface-2 shadow-[inset_0_0_0_1px_var(--line),0_6px_20px_-12px_rgb(var(--glow-rgb)/0.6)]" aria-hidden>
               <span className="absolute start-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-e bg-accent shadow-[0_0_10px_rgb(var(--glow-rgb)/0.9)]" />
@@ -155,6 +166,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Logo href="/dashboard" />
         <div className="flex min-w-0 items-center gap-1">
           <PomodoroChip />
+          <QuickJumpButton compact />
           <OfflineStatus showAvailable={false} />
           <ThemeToggle />
           <Link href="/settings" aria-label={n("settings")} aria-current={isActivePath(path, "/settings") ? "page" : undefined} className={cx("inline-flex h-10 w-10 items-center justify-center rounded-lg transition hover:bg-surface-2", isActivePath(path, "/settings") ? "text-accent" : "text-ink-soft")}>
@@ -163,6 +175,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
+      <QuickJump />
       <ReminderRunner />
       <PomodoroRunner />
       <main id="main" className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-5 md:px-10 md:pb-16 md:pt-10">

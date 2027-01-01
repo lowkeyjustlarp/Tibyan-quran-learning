@@ -55,7 +55,7 @@ const MIN = 60_000;
 const STALE_MS = 60 * MIN;
 
 /** Pages that record their own study time; the timer must not count it again. */
-export const isSelfTracked = (path: string) => /^\/(quran\/\d+|mushaf|memorize|revision|vocabulary|understand|tutor|journal)(\/|$)/.test(path);
+export const isSelfTracked = (path: string) => /^\/(quran\/\d+|mushaf|connect|memorize|revision|vocabulary|understand|tutor|journal)(\/|$)/.test(path);
 
 const clamp = (v: unknown, [min, max]: readonly [number, number], fallback: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : fallback);
 

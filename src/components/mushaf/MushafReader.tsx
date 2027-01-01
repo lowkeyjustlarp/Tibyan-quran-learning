@@ -12,14 +12,17 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { useSurahList } from "@/lib/quran/hooks";
 import { MUSHAF_PAGES, TOTAL_AYAHS, ayahOfGlobal, clampPage, firstAyahOfPage, juzOfPage, lastAyahOfPage, pageOfGlobal, pageOfJuz, pageOfSurah, parseMushafAyah, spreadOf, surahOfPage } from "@/lib/quran/mushaf";
 import { TEXT_SOURCE } from "@/lib/quran/sources";
-import { useAyahAudio } from "@/lib/quran/useAyahAudio";
+import { useAyahAudio, type AudioRange } from "@/lib/quran/useAyahAudio";
 import { useMessages } from "@/lib/useMessages";
 import { mushafMsgs } from "@/messages/mushaf";
 import { quranMsgs } from "@/messages/quran";
+import { toolMsgs } from "@/messages/tools";
 import { AyahSheet } from "./AyahSheet";
 import { KhatamPanel } from "./KhatamPanel";
 import { MushafOffline } from "./MushafOffline";
 import { MushafPage, preloadPage } from "./MushafPage";
+import { RangeDialog } from "./RangeDialog";
+import { useFocusView } from "./useFocusView";
 import { useReadingLog } from "./useReadingLog";
 
 const WIDE = "(min-width: 1280px)";
@@ -47,17 +50,35 @@ export function MushafReader() {
   const params = useSearchParams();
   const m = useMessages(mushafMsgs);
   const q = useMessages(quranMsgs);
+  const tool = useMessages(toolMsgs);
   const { data: surahs } = useSurahList();
   const { prefs, data, updatePrefs } = useUserData();
   const wide = useWide();
 
   const linked = parseMushafAyah(params.get("ayah"));
-  const [page, setPage] = useState(() => clampPage(linked ? pageOfGlobal(linked) : Number(params.get("page") || prefs.mushaf.page)));
+  const asked = clampPage(linked ? pageOfGlobal(linked) : Number(params.get("page") || prefs.mushaf.page));
+  const [page, setPage] = useState(asked);
   const [active, setActive] = useState<number | null>(linked);
   const [sheet, setSheet] = useState<number | null>(null);
   const [turn, setTurn] = useState<Turn | null>(null);
   const [hidden, setHidden] = useState(false);
+  const [written, setWritten] = useState<number | null>(null);
+  const [range, setRange] = useState<AudioRange | null>(null);
+  const [rangeOpen, setRangeOpen] = useState(false);
+  const [focus, setFocus] = useState(false);
   const [revealed, setRevealed] = useState<Set<number>>(() => new Set());
+
+  // A link opened while the mushaf is already on screen (quick jump) moves to its page; our own address updates do not.
+  const address = params.toString();
+  const [seenAddress, setSeenAddress] = useState(address);
+  if (address !== seenAddress) {
+    setSeenAddress(address);
+    if (address !== `page=${written}`) {
+      setPage(asked);
+      setActive(linked);
+      setTurn(null);
+    }
+  }
 
   const visible = useMemo(() => (wide ? spreadOf(page) : [page]), [wide, page]);
   const first = visible[0];
@@ -94,6 +115,7 @@ export function MushafReader() {
   const paper = prefs.mushaf.paper;
   useEffect(() => {
     const id = setTimeout(() => {
+      setWritten(page);
       window.history.replaceState(null, "", `/mushaf?page=${page}`);
       if (savedPage !== page) updatePrefs({ mushaf: { page, paper } }).catch(() => {});
     }, 1200);
@@ -103,7 +125,7 @@ export function MushafReader() {
   useReadingLog(visible);
 
   /* ── Recitation ── */
-  const audio = useAyahAudio(ALL_AYAHS, { reciter: prefs.reciter, repeat: prefs.audioRepeat, autoAdvance: prefs.autoAdvanceAudio });
+  const audio = useAyahAudio(ALL_AYAHS, { reciter: prefs.reciter, repeat: prefs.audioRepeat, autoAdvance: prefs.autoAdvanceAudio, range });
   const playing = audio.index != null ? audio.index + 1 : null;
   const [lastPlaying, setLastPlaying] = useState(playing);
   if (playing !== lastPlaying) {
@@ -111,6 +133,24 @@ export function MushafReader() {
     // Follow the reciter to the next page.
     if (playing != null && !visible.includes(pageOfGlobal(playing))) go(pageOfGlobal(playing));
   }
+  const leaveFocus = useCallback(() => setFocus(false), []);
+  const exitRef = useFocusView(focus, leaveFocus);
+  /** Any choice outside the repeated range ends the repetition. */
+  const playAt = (i: number) => {
+    if (range && (i < range.from || i > range.to)) setRange(null);
+    audio.play(i);
+  };
+  const stopAudio = () => {
+    setRange(null);
+    audio.stop();
+  };
+  const playPage = () => {
+    setActive(null);
+    if (audio.index == null) {
+      setRange(null);
+      audio.play(firstAyahOfPage(first) - 1);
+    } else audio.toggle();
+  };
   const at = playing != null ? ayahOfGlobal(playing) : null;
 
   /* ── Keyboard and swipe: an Arabic book moves forward to the left ── */
@@ -252,11 +292,7 @@ export function MushafReader() {
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2 max-md:order-1">
-        <Button size="sm" variant="secondary" onClick={() => {
-            setActive(null);
-            if (audio.index == null) audio.play(firstAyahOfPage(first) - 1);
-            else audio.toggle();
-          }}>
+        <Button size="sm" variant="secondary" onClick={playPage}>
           {audio.playing ? <Icon.Pause className="h-3.5 w-3.5" /> : <Icon.Play className="h-3.5 w-3.5" />} {audio.playing ? q("pause") : m("play")}
         </Button>
         <Button
@@ -280,12 +316,19 @@ export function MushafReader() {
             </Button>
           </>
         )}
+        <Button size="sm" variant={range && audio.index != null ? "primary" : "secondary"} onClick={() => setRangeOpen(true)}>
+          <Icon.Repeat className="h-3.5 w-3.5" /> {tool("range")}
+        </Button>
+        <Button size="sm" variant="secondary" onClick={() => setFocus(true)}>
+          <Icon.Expand className="h-3.5 w-3.5" /> {q("fullscreen")}
+        </Button>
         <MushafOffline />
       </div>
       <p className="mb-4 text-xs text-ink-soft max-md:order-1">{hidden ? m("hideHint") : m("tapHint")}</p>
 
       <div
-        className="mushaf-paper mushaf-book relative -mx-2 overflow-x-clip px-0 py-1 sm:mx-0 md:px-7"
+        className={cx("mushaf-paper mushaf-book", focus ? "mushaf-focus" : "relative -mx-2 overflow-x-clip px-0 py-1 sm:mx-0 md:px-7")}
+        data-wide={wide || undefined}
         data-paper={paper}
         onTouchStart={(e) => (touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null)}
         onTouchEnd={(e) => {
@@ -299,6 +342,17 @@ export function MushafReader() {
           else back();
         }}
       >
+        {focus && (
+          <div className="mushaf-focus-bar">
+            <button onClick={playPage} aria-label={audio.playing ? q("pauseRecitation") : m("play")}>
+              {audio.playing ? <Icon.Pause className="h-4 w-4" /> : <Icon.Play className="h-4 w-4" />}
+            </button>
+            <span dir="auto">{m("pageOf", { n: wide ? `${first}–${last}` : page })}</span>
+            <button ref={exitRef} onClick={leaveFocus} aria-label={m("close")}>
+              <Icon.X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
         {book()}
         <button className={cx(arrow, "left-0")} onClick={forward} disabled={atEnd} aria-label={m("next")} title={m("next")}>
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
@@ -334,7 +388,7 @@ export function MushafReader() {
       {(audio.index != null || audio.error) && (
         <div className="sticky bottom-[72px] z-30 max-md:order-4 md:bottom-4">
         <AudioBar
-          label={at ? q("audioAyah", { name: surahs?.[at.surah - 1]?.transliteration ?? "", n: at.ayah }) : ""}
+          label={at ? q("audioAyah", { name: surahs?.[at.surah - 1]?.transliteration ?? "", n: at.ayah }) + (range ? ` · ${tool("rangeRound", { n: range.times ? `${audio.lap}/${range.times}` : audio.lap })}` : "") : ""}
           playing={audio.playing}
           loading={audio.loading}
           error={audio.error}
@@ -342,12 +396,12 @@ export function MushafReader() {
           repeat={prefs.audioRepeat}
           reciter={prefs.reciter}
           onToggle={audio.toggle}
-          onPrev={() => audio.play(Math.max(0, (audio.index ?? 0) - 1))}
-          onNext={() => audio.play(Math.min(TOTAL_AYAHS - 1, (audio.index ?? -1) + 1))}
-          onStop={audio.stop}
+          onPrev={() => playAt(Math.max(0, (audio.index ?? 0) - 1))}
+          onNext={() => playAt(Math.min(TOTAL_AYAHS - 1, (audio.index ?? -1) + 1))}
+          onStop={stopAudio}
           onRepeat={(r) => updatePrefs({ audioRepeat: r }).catch(() => {})}
           onReciter={(r) => {
-            audio.stop();
+            stopAudio();
             updatePrefs({ reciter: r }).catch(() => {});
           }}
         />
@@ -360,12 +414,27 @@ export function MushafReader() {
 
       <p className="order-3 mt-8 text-center text-[11px] leading-relaxed text-ink-soft">{m("source", { text: TEXT_SOURCE.name })}</p>
 
+      {rangeOpen &&
+        createPortal(
+          <RangeDialog
+            start={ayahOfGlobal(active ?? firstAyahOfPage(first))}
+            onClose={() => setRangeOpen(false)}
+            onStart={(r) => {
+              setRangeOpen(false);
+              setActive(null);
+              setRange(r);
+              audio.play(r.from);
+            }}
+          />,
+          document.body,
+        )}
+
       {sheet != null &&
         createPortal(
           <AyahSheet
             g={sheet}
             playing={playing === sheet && audio.playing}
-            onPlay={() => (playing === sheet ? audio.toggle() : audio.play(sheet - 1))}
+            onPlay={() => (playing === sheet ? audio.toggle() : playAt(sheet - 1))}
             onClose={() => {
               setSheet(null);
               setActive(null);

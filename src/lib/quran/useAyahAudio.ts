@@ -9,18 +9,26 @@ export interface AudioItem {
   n: number;
 }
 
+/** Plays items `from`–`to` again and again; `times` 0 means until stopped. */
+export interface AudioRange {
+  from: number;
+  to: number;
+  times: number;
+}
+
 /**
  * Plays a list of ayahs one after another with a per-ayah repeat count.
  * Audio comes from the configured CDN; failures are reported, never hidden.
  */
-export function useAyahAudio(items: AudioItem[], opts: { reciter: string; repeat: number; autoAdvance: boolean }) {
+export function useAyahAudio(items: AudioItem[], opts: { reciter: string; repeat: number; autoAdvance: boolean; range?: AudioRange | null }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [index, setIndex] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pass, setPass] = useState(1);
-  const state = useRef({ index: null as number | null, pass: 1, items, opts });
+  const [lap, setLap] = useState(1);
+  const state = useRef({ index: null as number | null, pass: 1, lap: 1, items, opts });
   useEffect(() => {
     state.current.items = items;
     state.current.opts = opts;
@@ -65,8 +73,19 @@ export function useAyahAudio(items: AudioItem[], opts: { reciter: string; repeat
     const onEnded = () => {
       const { index: i, pass: p, items: list, opts: o } = state.current;
       if (i == null) return;
+      const r = o.range;
+      const lastLap = !r || (r.times > 0 && state.current.lap >= r.times);
       if (p < Math.max(1, o.repeat)) load(i, p + 1);
-      else if (o.autoAdvance && i + 1 < list.length) load(i + 1, 1);
+      else if (r && i >= r.from && i < r.to) load(i + 1, 1);
+      else if (r && i === r.to && !lastLap) {
+        state.current.lap++;
+        setLap(state.current.lap);
+        load(r.from, 1);
+      } else if (r && i === r.to) {
+        setPlaying(false);
+        state.current.index = null;
+        setIndex(null);
+      } else if (o.autoAdvance && i + 1 < list.length) load(i + 1, 1);
       else {
         setPlaying(false);
         state.current.index = null;
@@ -86,7 +105,14 @@ export function useAyahAudio(items: AudioItem[], opts: { reciter: string; repeat
     };
   }, [load]);
 
-  const play = useCallback((i: number) => load(i, 1), [load]);
+  const play = useCallback(
+    (i: number) => {
+      state.current.lap = 1;
+      setLap(1);
+      load(i, 1);
+    },
+    [load],
+  );
   const toggle = useCallback(() => {
     const a = audioRef.current;
     if (!a || state.current.index == null) return load(0, 1);
@@ -100,5 +126,5 @@ export function useAyahAudio(items: AudioItem[], opts: { reciter: string; repeat
     setPlaying(false);
   }, []);
 
-  return { index, playing, loading, error, pass, play, toggle, stop };
+  return { index, playing, loading, error, pass, lap, play, toggle, stop };
 }

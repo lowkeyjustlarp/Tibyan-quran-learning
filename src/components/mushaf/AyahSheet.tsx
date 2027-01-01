@@ -1,4 +1,6 @@
 "use client";
+import { useState } from "react";
+import { AyahCardDialog } from "@/components/share/AyahCardDialog";
 import { ayahCitation, copyText } from "@/components/quran/copy";
 import { TranslationNotes } from "@/components/quran/TranslationNotes";
 import { Icon } from "@/components/icons";
@@ -11,6 +13,7 @@ import { translationInfo } from "@/lib/quran/sources";
 import { useMessages } from "@/lib/useMessages";
 import { mushafMsgs } from "@/messages/mushaf";
 import { quranMsgs } from "@/messages/quran";
+import { toolMsgs } from "@/messages/tools";
 
 /** Translation and actions for one ayah of the mushaf. */
 export function AyahSheet({ g, playing, onPlay, onClose }: { g: number; playing: boolean; onPlay: () => void; onClose: () => void }) {
@@ -18,12 +21,16 @@ export function AyahSheet({ g, playing, onPlay, onClose }: { g: number; playing:
   const key = `${s}:${n}`;
   const m = useMessages(mushafMsgs);
   const q = useMessages(quranMsgs);
+  const tool = useMessages(toolMsgs);
+  const [card, setCard] = useState(false);
   const toast = useToast();
   const { prefs, data, toggleBookmark } = useUserData();
   const { data: surah, error } = useSurah(s, prefs.translation);
   const ayah = surah?.ayahs[n - 1];
   const t = translationInfo(prefs.translation);
   const saved = data.bookmarks.some((b) => b.id === key);
+
+  if (card && surah && ayah) return <AyahCardDialog surah={surah} ayah={ayah} translation={prefs.translation} onClose={() => setCard(false)} />;
 
   return (
     <Dialog open onClose={onClose} title={surah ? `${surah.transliteration} ${key}` : key}>
@@ -58,6 +65,9 @@ export function AyahSheet({ g, playing, onPlay, onClose }: { g: number; playing:
           onClick={async () => surah && ayah && toast((await copyText(ayahCitation(surah, ayah, prefs.translation, q.lang))) ? q("copied") : q("copyFailed"), "info")}
         >
           <Icon.Copy className="h-4 w-4" />
+        </Button>
+        <Button size="sm" variant="secondary" disabled={!ayah} aria-label={tool("cardAyah", { n })} onClick={() => setCard(true)}>
+          <Icon.Share className="h-4 w-4" />
         </Button>
         <LinkButton size="sm" variant="secondary" href={`/understand?key=${key}`} aria-label={q("studyAyah", { n })}>
           <Icon.Lamp className="h-4 w-4" />

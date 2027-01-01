@@ -39,5 +39,8 @@ export const Icon = {
   Menu: (p: P) => (<svg {...base(p)}><path d="M4 7h16M4 12h16M4 17h16" /></svg>),
   Sparkle: (p: P) => (<svg {...base(p)}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z" /></svg>),
   Arrow: (p: P) => (<svg {...dirBase(p)}><path d="M5 12h14M13 6l6 6-6 6" /></svg>),
+  Share: (p: P) => (<svg {...base(p)}><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8" /></svg>),
+  Link: (p: P) => (<svg {...base(p)}><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1" /></svg>),
+  Expand: (p: P) => (<svg {...base(p)}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>),
   Download: (p: P) => (<svg {...base(p)}><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></svg>),
 };

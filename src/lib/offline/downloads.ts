@@ -52,7 +52,7 @@ export interface DownloadOptions {
 }
 
 /** Pages that make memorisation practice, revision and the journal usable offline. */
-export const CORE_PAGES = ["/dashboard", "/quran", "/mushaf", "/revision", "/memorize", "/journal", "/vocabulary", "/progress", "/report", "/focus", "/offline"] as const;
+export const CORE_PAGES = ["/dashboard", "/quran", "/mushaf", "/revision", "/memorize", "/connect", "/journal", "/vocabulary", "/progress", "/report", "/focus", "/offline"] as const;
 
 export const offlineSupported = () => typeof window !== "undefined" && "caches" in window && typeof caches?.open === "function";
 

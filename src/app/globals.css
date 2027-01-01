@@ -363,7 +363,8 @@ html[lang="ko"] .skip-link .skip-ko { display: inline; }
   from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
   to { opacity: 1; transform: none; filter: none; }
 }
-.page-in { animation: page-in 0.6s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+/* "backwards", not "both": a kept end state would trap full-screen (fixed) parts inside the page. */
+.page-in { animation: page-in 0.6s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
 .tilt::after {
   content: "";
   position: absolute;

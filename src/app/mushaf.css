@@ -65,3 +65,11 @@
 @keyframes mushaf-next { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
 @keyframes mushaf-prev { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
 @keyframes mushaf-one { from { transform: rotateY(0); } to { transform: rotateY(92deg); } }
+
+/* Full screen: the book fills the height, and only the essentials stay around it. 1.75 is a page's height over its width. */
+.mushaf-focus { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: center; overflow: auto; overscroll-behavior: contain; padding: 3rem 0 0.5rem; background: #050807; animation-name: fade; animation-duration: 0.35s; animation-fill-mode: both; }
+.mushaf-focus > .mushaf-stage { width: min(100%, calc((100dvh - 3.75rem) / 1.75)); max-width: none; margin: auto; }
+.mushaf-focus[data-wide] > .mushaf-stage { width: min(calc(100% - 7rem), calc((100dvh - 3.75rem) / 1.75 * 2)); }
+.mushaf-focus-bar { position: absolute; top: max(0.35rem, env(safe-area-inset-top)); left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 0.75rem; font-size: 0.75rem; color: rgb(246 231 189 / 0.75); }
+.mushaf-focus-bar button { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 99rem; color: #f6e7bd; }
+.mushaf-focus-bar button:hover { background: rgb(255 255 255 / 0.1); }
