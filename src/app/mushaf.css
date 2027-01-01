@@ -1,0 +1,67 @@
+/* ─── Page-by-page mushaf ───────────────────────────────────────────────────
+ * Every size on a page is in em, and 1em follows the page width, so the whole
+ * page scales like a sheet of paper. MushafPage.tsx relies on the text block
+ * being 17.2em wide. */
+.mushaf-paper { --mp: #fdf8ea; --mp-2: #f6edd3; --mi: #1b1710; --ma: #a67c2e; --mb: #0f4a39; --mh: rgb(201 160 70 / 0.28); }
+.mushaf-paper[data-paper="white"] { --mp: #ffffff; --mp-2: #f3f6f8; --mi: #111; --ma: #2f6f8f; --mb: #1d4f6b; --mh: rgb(60 140 180 / 0.2); }
+.mushaf-paper[data-paper="green"] { --mp: #eef6ea; --mp-2: #dfeed9; --mi: #10241a; --ma: #3e7d4f; --mb: #1f5a3a; --mh: rgb(70 150 90 / 0.24); }
+.mushaf-paper[data-paper="night"] { --mp: #12161a; --mp-2: #1a2026; --mi: #e9dfc8; --ma: #c8a55a; --mb: #0c2a24; --mh: rgb(200 165 90 / 0.24); }
+
+.mushaf-book { direction: ltr; touch-action: pan-y; }
+.mushaf-stage { perspective: 2400px; }
+.mushaf-sheet { container-type: inline-size; position: relative; background: var(--mp); color: var(--mi); }
+.mushaf-sheet > div { font-size: calc(100cqw / 19.6); }
+
+/* Ornamental border: a band of small diamonds between two rules. */
+.mushaf-band { position: relative; padding: 0.55em; background: var(--mb); }
+.mushaf-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ma);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2l8 8-8 8-8-8z' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Ccircle cx='10' cy='10' r='2.6'/%3E%3Ccircle cx='0' cy='0' r='1.8'/%3E%3Ccircle cx='20' cy='0' r='1.8'/%3E%3Ccircle cx='0' cy='20' r='1.8'/%3E%3Ccircle cx='20' cy='20' r='1.8'/%3E%3C/svg%3E") 0 0 / 0.55em 0.55em round;
+}
+.mushaf-inner { position: relative; display: flex; flex-direction: column; padding: 0 0.58em; background: var(--mp); outline: 0.07em solid var(--ma); box-shadow: inset 0 0 0 0.16em var(--mp), inset 0 0 0 0.2em color-mix(in oklab, var(--ma) 55%, transparent); }
+.mushaf-strip { display: flex; align-items: center; justify-content: space-between; height: 2.5em; padding: 0.55em 0.3em 0; font-size: 0.72em; line-height: 1; color: color-mix(in oklab, var(--mi) 72%, var(--ma)); }
+.mushaf-strip-foot { justify-content: center; padding: 0 0 0.45em; }
+.mushaf-strip-foot span { min-width: 3.4em; padding: 0.3em 0.9em; border: 0.06em solid var(--ma); border-radius: 99em; text-align: center; background: var(--mp-2); }
+
+/* Also carries .quran, which exempts it from the interface font for lang="ar". */
+.mushaf-lines { word-spacing: 0; display: flex; flex-direction: column; justify-content: center; height: 29.25em; transition: opacity 0.25s; }
+.mushaf-line { height: 1.95em; line-height: 1.95em; white-space: nowrap; text-align: justify; text-align-last: justify; transform-origin: 100% 50%; }
+.mushaf-line[data-center] { text-align: center; text-align-last: center; }
+.mushaf-opening .mushaf-line { font-size: 1.04em; height: 2.3em; line-height: 2.3em; }
+
+.mushaf-run { cursor: pointer; border-radius: 0.3em; transition: background-color 0.25s, filter 0.3s; }
+.mushaf-run[data-on] { background: var(--mh); }
+.mushaf-run[data-hidden] { filter: blur(0.32em); opacity: 0.75; user-select: none; }
+@media (hover: hover) { .mushaf-run:hover:not([data-on]) { background: color-mix(in oklab, var(--mh) 45%, transparent); } }
+/* A word followed by a pause mark keeps its own spacing when the line is stretched. */
+.mushaf-word { display: inline-block; text-align-last: start; }
+.mushaf-end { display: inline; padding: 0; font: inherit; color: var(--ma); cursor: pointer; }
+.mushaf-end[data-saved] { color: var(--danger); }
+
+.mushaf-title { display: flex; align-items: center; justify-content: center; height: 1.95em; }
+.mushaf-title > div { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; height: 1.62em; padding: 0 0.35em; border: 0.06em solid var(--ma); background: linear-gradient(90deg, var(--mb), color-mix(in oklab, var(--mb) 82%, var(--ma)) 50%, var(--mb)); box-shadow: inset 0 0 0 0.1em var(--mp), inset 0 0 0 0.15em var(--ma); color: #f6e7bd; }
+.mushaf-title p { font-size: 0.8em; line-height: 1.6em; transform: translateY(-0.2em); }
+.mushaf-title svg { width: 1.15em; height: 1.15em; color: #e3c67f; }
+.mushaf-opening .mushaf-title { margin-bottom: 0.9em; }
+
+/* The fold in the middle of the book and the soft edge of the paper stack. */
+.mushaf-right { border-radius: 0 0.5rem 0.5rem 0; }
+.mushaf-left { border-radius: 0.5rem 0 0 0.5rem; }
+.mushaf-right::after, .mushaf-left::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.mushaf-right::after { background: linear-gradient(90deg, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.04) 5%, transparent 12%); }
+.mushaf-left::after { background: linear-gradient(270deg, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.04) 5%, transparent 12%); }
+
+/* Turning leaf. An Arabic book turns its left page over to the right. */
+.mushaf-leaf { position: absolute; top: 0; bottom: 0; z-index: 2; transform-style: preserve-3d; pointer-events: none; animation-duration: 0.75s; animation-timing-function: cubic-bezier(0.45, 0.05, 0.3, 1); animation-fill-mode: both; }
+.mushaf-leaf > * { position: absolute; inset: 0; backface-visibility: hidden; }
+.mushaf-leaf > :nth-child(2) { transform: rotateY(180deg); }
+.mushaf-leaf-next { left: 0; width: 50%; transform-origin: 100% 50%; animation-name: mushaf-next; }
+.mushaf-leaf-prev { left: 50%; width: 50%; transform-origin: 0 50%; animation-name: mushaf-prev; }
+.mushaf-leaf-one-next { inset: 0; transform-origin: 100% 50%; animation-name: mushaf-one; animation-duration: 0.5s; }
+.mushaf-leaf-one-prev { inset: 0; transform-origin: 100% 50%; animation-name: mushaf-one; animation-duration: 0.5s; animation-direction: reverse; }
+@keyframes mushaf-next { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
+@keyframes mushaf-prev { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
+@keyframes mushaf-one { from { transform: rotateY(0); } to { transform: rotateY(92deg); } }

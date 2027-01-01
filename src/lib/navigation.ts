@@ -4,7 +4,7 @@ import type { Icon } from "@/components/icons";
 export type HubId = "read" | "learn" | "review" | "journal";
 
 /** A page label comes either from the shared nav dictionary (i18n) or the nav message table. */
-export type NavLabel = { i18n: MsgKey } | { nav: "offline" | "report" | "pomodoro" };
+export type NavLabel = { i18n: MsgKey } | { nav: "offline" | "report" | "pomodoro" | "mushaf" };
 
 export interface NavItem {
   href: string;
@@ -25,6 +25,7 @@ export const HUBS: Hub[] = [
     icon: "Book",
     items: [
       { href: "/quran", label: { i18n: "nav.quran" }, icon: "Book" },
+      { href: "/mushaf", label: { nav: "mushaf" }, icon: "Mushaf" },
       { href: "/understand", label: { i18n: "nav.understand" }, icon: "Lamp" },
       { href: "/offline", label: { nav: "offline" }, icon: "Download" },
     ],

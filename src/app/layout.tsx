@@ -4,6 +4,7 @@ import { Amiri, Amiri_Quran, Fraunces, JetBrains_Mono, Manrope, Noto_Naskh_Arabi
 import "./globals.css";
 import "./themes.css";
 import "./controls.css";
+import "./mushaf.css";
 import { Providers } from "@/components/Providers";
 import { SkipLink } from "@/components/SkipLink";
 import { themeBootScript } from "@/lib/theme";

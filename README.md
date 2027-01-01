@@ -16,6 +16,8 @@ Built with Next.js 16 (App Router, TypeScript), Tailwind CSS 4, Firebase Authent
 * **Weekly report** (`/report`) — study time by day and activity, newly memorised ayahs, reviews completed and how they went, mistakes noted, and passages that needed care, for any past week; printable. Computed by `weeklyReport` in `src/lib/stats.ts` from stored sessions, reviews, passages and mistakes only.
 * **Offline** — see *Offline support* below.
 * **Quran Pomodoro** (`/focus`) — adjustable focus rounds and breaks for reading, memorising or revising. The clock keeps running across pages (small chip in the shell). Focus time is saved as a study session only while you are not on a page that records its own time, so nothing is counted twice. Settings and the running round live in this browser only. Logic: `src/lib/pomodoro.ts`.
+* **Mushaf** (`/mushaf`) — the 604 pages of the Madinah mushaf, line for line: a two-page book on wide screens, one page on phones, with turning pages (buttons, ← →, swipe), four paper colours, recitation that follows along, a memorisation mode that blurs the text until you tap an ayah, and a copy for offline use. Code: `src/components/mushaf`, `src/lib/quran/mushaf.ts`, `src/app/mushaf.css`.
+* **Khatam tracker** — mark mushaf pages as read, choose how many days you want, and see today's share and a map of the 30 juz. Stored in the profile preferences, so no new Firestore rules are needed. Logic: `src/lib/khatam.ts`.
 * **Reminders** — optional (Settings → Reminders): a daily time, browser notifications (permission asked only when you press *Allow notifications*), an in-app banner fallback, and a downloadable `.ics` calendar event that repeats daily. Skipped on days you already studied. Limitations: without a push server, browser notifications only arrive while TIBYAN is open in a tab or the installed app is running; the calendar option works with the browser closed; iOS needs TIBYAN added to the Home Screen for web notifications.
 * **Reduce motion** — a Settings switch (in addition to the device setting) that stops animations, the 3D scene's movement and decorative effects.
 
@@ -53,6 +55,7 @@ Other scripts:
 | `npm run data:translations` | Re-download the additional translations (optionally: `-- <id> …`) |
 | `npm run lint` | ESLint (incl. React Compiler rules) |
 | `npm run typecheck` | TypeScript |
+| `npm run data:mushaf` | Rebuild the mushaf pages (run after `data:quran`) |
 | `npm run data:quran` | Re-generate the verified Quran snapshot in `public/quran-data` |
 
 > **Behind a TLS-inspecting proxy / antivirus?** If word-by-word or tafsir shows "unavailable (fetch failed)" and the server log says `unable to verify the first certificate`, start Node with your system's certificates: `NODE_OPTIONS=--use-system-ca npm run dev` (PowerShell: `$env:NODE_OPTIONS="--use-system-ca"; npm run dev`).
@@ -66,6 +69,7 @@ TIBYAN never generates or alters scripture. Every piece of content shows where i
 | Content | Source | How it's loaded |
 | --- | --- | --- |
 | Arabic text (Uthmani, Hafs) | [Tanzil Project](https://tanzil.net) via [AlQuran Cloud API](https://alquran.cloud/api) | Static snapshot in `public/quran-data` |
+| Mushaf page and line layout | Madinah mushaf (King Fahd Complex, 1405H edition) via Quran.com API | Static snapshot in `public/quran-data/mushaf`, built by `scripts/build-mushaf.mjs`. Only the positions come from there; the words are copied from the Tanzil snapshot, and the script stops if any word does not match |
 | Translations | 8 bundled in each surah file; 32 more in `public/quran-data/tr/{id}/{surah}.json`, loaded only when chosen. The full list with translators, publisher and version is in `src/lib/quran/sources.ts` and on `/about` | [Tanzil](https://tanzil.net/trans/) via AlQuran Cloud, [QuranEnc.com](https://quranenc.com), Quran.com API; fetched by `scripts/fetch-translations.mjs`, which stops if an ayah is missing |
 | Transliteration | Tanzil (`en.transliteration`) | Same snapshot |
 | Recitation audio | Islamic Network CDN (Alafasy, Husary, Minshawi, Abdul Basit, Maher Al-Muaiqly) | Streamed per ayah |

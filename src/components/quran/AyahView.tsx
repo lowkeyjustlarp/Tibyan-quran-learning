@@ -40,7 +40,10 @@ export function AyahView({ surah, ayah, translation, arabicSize, showTranslitera
         <div className="flex items-center gap-2">
           <AyahNumber n={ayah.n} />
           <span className="text-xs text-ink-soft tabular-nums">
-            {key} · {m("juz", { n: ayah.juz })} · {m("page", { n: ayah.page })}
+            {key} · {m("juz", { n: ayah.juz })} ·{" "}
+            <Link href={`/mushaf?ayah=${key}`} className="underline decoration-line-strong underline-offset-2 hover:text-ink">
+              {m("page", { n: ayah.page })}
+            </Link>
             {ayah.sajda && <span className="ms-1 font-semibold text-accent">· {m("sajdah")}</span>}
           </span>
         </div>

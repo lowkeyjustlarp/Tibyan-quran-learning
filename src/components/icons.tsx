@@ -8,6 +8,7 @@ const dirBase = (p: P) => ({ ...base(p), className: `rtl:-scale-x-100 ${p.classN
 export const Icon = {
   Home: (p: P) => (<svg {...base(p)}><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" /></svg>),
   Book: (p: P) => (<svg {...base(p)}><path d="M12 6.5C10 5 6.5 4.5 3.5 5v13c3-.5 6.5 0 8.5 1.5 2-1.5 5.5-2 8.5-1.5V5c-3-.5-6.5 0-8.5 1.5zM12 6.5v13" /></svg>),
+  Mushaf: (p: P) => (<svg {...base(p)}><rect x="4" y="3" width="16" height="18" rx="1.5" /><path d="M7 6h10v12H7zM12 8.5l3 3.5-3 3.5-3-3.5z" /></svg>),
   Brain: (p: P) => (<svg {...base(p)}><path d="M9 4a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 002 5 3 3 0 006 0V4.8A2.8 2.8 0 009 4zM15 4a3 3 0 013 3 3 3 0 012 5 3 3 0 01-2 5 3 3 0 01-6 0" /></svg>),
   Repeat: (p: P) => (<svg {...base(p)}><path d="M17 2l3 3-3 3M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 01-4 4H4" /></svg>),
   Lamp: (p: P) => (<svg {...base(p)}><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0012 3z" /></svg>),

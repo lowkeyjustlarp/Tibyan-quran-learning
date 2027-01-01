@@ -8,9 +8,13 @@ export type Level = "beginner" | "intermediate" | "advanced";
 export type LearningStyle = "reading" | "listening" | "recall" | "mix";
 export type { UiLang } from "@/lib/languages";
 import type { UiLang } from "@/lib/languages";
+import type { Khatam } from "@/lib/khatam";
 /** Wording style of the interface and the AI tutor. Never applied to scripture, translations or tafsir. */
 export const TEXT_TONES = ["formal", "friendly", "casual", "genalpha", "online", "poetic", "pirate", "zen"] as const;
 export type TextTone = (typeof TEXT_TONES)[number];
+
+export const MUSHAF_PAPERS = ["cream", "white", "green", "night"] as const;
+export type MushafPaper = (typeof MUSHAF_PAPERS)[number];
 
 export interface SrsState {
   /** ISO date-time when the item is next due. */
@@ -46,6 +50,9 @@ export interface Preferences {
   tutorLanguage: UiLang;
   reminders: { enabled: boolean; time: string };
   onboarded: boolean;
+  /** Page-by-page mushaf: the last page read and the paper colour. */
+  mushaf: { page: number; paper: MushafPaper };
+  khatam: Khatam | null;
   /** Plan items the learner dismissed today: { date: 'YYYY-MM-DD', ids: [...] } */
   planDismissed: { date: string; ids: string[] };
 }
@@ -276,6 +283,8 @@ export const defaultPreferences = (): Preferences => ({
   tutorLanguage: "en",
   reminders: { enabled: false, time: "06:30" },
   onboarded: false,
+  mushaf: { page: 1, paper: "cream" },
+  khatam: null,
   planDismissed: { date: "", ids: [] },
 });
 

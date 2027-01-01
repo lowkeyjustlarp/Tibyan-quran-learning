@@ -1,5 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { MUSHAF_FILES, mushafFilePath } from "@/lib/quran/mushaf";
 import { audioUrl } from "@/lib/quran/sources";
 import { EXTRA_TRANSLATIONS, extraTranslationPath, isExtraTranslation, type SurahData, type TranslationId } from "@/lib/quran/types";
 import {
@@ -51,7 +52,7 @@ export interface DownloadOptions {
 }
 
 /** Pages that make memorisation practice, revision and the journal usable offline. */
-export const CORE_PAGES = ["/dashboard", "/quran", "/revision", "/memorize", "/journal", "/vocabulary", "/progress", "/report", "/focus", "/offline"] as const;
+export const CORE_PAGES = ["/dashboard", "/quran", "/mushaf", "/revision", "/memorize", "/journal", "/vocabulary", "/progress", "/report", "/focus", "/offline"] as const;
 
 export const offlineSupported = () => typeof window !== "undefined" && "caches" in window && typeof caches?.open === "function";
 
@@ -263,6 +264,33 @@ export async function downloadSurah(n: number, opts: DownloadOptions = {}): Prom
   writeIndex({ ...readIndex(), [String(n)]: entry });
   onProgress?.({ phase: "done", done: 1, total: 1 });
   return entry;
+}
+
+/** Saves all pages of the mushaf and the page that shows them. */
+export async function downloadMushaf(onProgress: (done: number, total: number) => void, signal?: AbortSignal): Promise<void> {
+  if (!offlineSupported()) throw new Error("Offline storage is not supported in this browser.");
+  await requestPersistence();
+  const cache = await caches.open(OFFLINE_CACHES.quran);
+  const files = ["/quran-data/surahs.json", ...Array.from({ length: MUSHAF_FILES }, (_, i) => mushafFilePath(i + 1))];
+  let done = 0;
+  await mapLimit(
+    files,
+    4,
+    async (f) => {
+      await cacheSameOrigin(cache, f, { signal });
+      onProgress(++done, files.length);
+    },
+    signal,
+  );
+  await cachePage("/mushaf", signal);
+}
+
+/** True when every page of the mushaf and its screen are stored on this device. */
+export async function isMushafDownloaded(): Promise<boolean> {
+  if (!offlineSupported()) return false;
+  const [cache, pages] = await Promise.all([caches.open(OFFLINE_CACHES.quran), caches.open(OFFLINE_CACHES.pages)]);
+  const hits = await Promise.all([pages.match("/mushaf"), ...Array.from({ length: MUSHAF_FILES }, (_, i) => cache.match(mushafFilePath(i + 1)))]);
+  return hits.every(Boolean);
 }
 
 async function removeAudio(surah: SurahData, reciter: string | null) {

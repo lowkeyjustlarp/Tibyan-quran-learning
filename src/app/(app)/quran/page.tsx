@@ -8,11 +8,12 @@ import { searchAyahs, searchSurahs, parseAyahReference, type AyahHit } from "@/l
 import type { SearchRow } from "@/lib/quran/types";
 import { TEXT_SOURCE } from "@/lib/quran/sources";
 import { useUserData } from "@/lib/data/UserDataProvider";
-import { Badge, Input, Notice, PageHeader, Segmented, Spinner, cx } from "@/components/ui";
+import { Badge, Input, LinkButton, Notice, PageHeader, Segmented, Spinner, cx } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { AyahNumber } from "@/components/quran/AyahNumber";
 import { Tilt } from "@/components/Tilt";
 import { useMessages } from "@/lib/useMessages";
+import { mushafMsgs } from "@/messages/mushaf";
 import { quranMsgs } from "@/messages/quran";
 import { OfflineBadge } from "@/components/offline/OfflineBadge";
 
@@ -24,6 +25,7 @@ function Explorer() {
   const { data: surahs, error, loading } = useSurahList();
   const { data: userData } = useUserData();
   const m = useMessages(quranMsgs);
+  const mushaf = useMessages(mushafMsgs);
   const [q, setQ] = useState(params.get("q") ?? "");
   const [filter, setFilter] = useState<Filter>("all");
   const dq = useDeferredValue(q);
@@ -58,6 +60,11 @@ function Explorer() {
         eyebrow={m("eyebrow")}
         title={m("title")}
         description={m("desc")}
+        actions={
+          <LinkButton href="/mushaf" variant="secondary">
+            <Icon.Mushaf className="h-4 w-4" /> {mushaf("open")}
+          </LinkButton>
+        }
       />
 
       <div className="sticky top-14 z-20 -mx-4 mb-6 bg-canvas/90 px-4 py-3 backdrop-blur md:top-0 md:mx-0 md:px-0">

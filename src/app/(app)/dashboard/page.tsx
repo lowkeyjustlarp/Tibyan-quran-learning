@@ -11,6 +11,8 @@ import { generateDailyPlan, type PlanItem } from "@/lib/plan";
 import { computeStats, goalMetricText, goalValue } from "@/lib/stats";
 import { useMessages } from "@/lib/useMessages";
 import { dashboardMessages } from "@/messages/dashboard";
+import { mushafMsgs } from "@/messages/mushaf";
+import { khatamStats } from "@/lib/khatam";
 import { revisionQueue } from "@/lib/srs";
 import { dayKey, formatDate, relativeDay } from "@/lib/dates";
 import { BarChart, Ring } from "@/components/charts";
@@ -36,6 +38,7 @@ function greetingKey(): "greet.morning" | "greet.afternoon" | "greet.evening" {
 export default function Dashboard() {
   const t = useT();
   const m = useMessages(dashboardMessages);
+  const mushaf = useMessages(mushafMsgs);
   const qm = useMessages(quickMessages);
   const sessionLabel = (type: SessionType) => m(`session_${type}`);
   const { status } = useAuth();
@@ -60,6 +63,7 @@ export default function Dashboard() {
   const restore = () => updatePrefs({ planDismissed: { date: today, ids: [] } }).catch(() => {});
   const dismissedCount = prefs.planDismissed.date === today ? prefs.planDismissed.ids.length : 0;
 
+  const khatam = prefs.khatam && khatamStats(prefs.khatam, now);
   const resume = [...data.passages].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).find((p) => p.status !== "mastered");
   const quick = useMemo(() => quickReviewSet(data.passages, data.mistakes, now, 5), [data.passages, data.mistakes, now]);
   const quickMinutes = quick.reduce((a, x) => a + reviewMinutes(x.passage), 0);
@@ -138,6 +142,21 @@ export default function Dashboard() {
           </p>
         )}
       </section>
+
+      {/* The learner's place in the mushaf */}
+      <Link href="/mushaf" className="group flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition hover:border-accent/60 hover:shadow-soft">
+        <Icon.Mushaf className="h-7 w-7 shrink-0 text-accent" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-ink">{prefs.mushaf.page > 1 ? mushaf("resume", { n: prefs.mushaf.page }) : mushaf("open")}</span>
+          {khatam && (
+            <>
+              <span className="block text-xs text-ink-soft">{khatam.complete ? mushaf("done") : `${mushaf("progress", { n: khatam.done })} · ${mushaf("today", { done: khatam.today, target: khatam.target })}`}</span>
+              <ProgressBar value={khatam.done} max={604} label={mushaf("khatam")} className="mt-2" />
+            </>
+          )}
+        </span>
+        <Icon.Arrow className="h-4 w-4 shrink-0 text-accent" />
+      </Link>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr]">
         {/* Today's plan */}

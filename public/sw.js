@@ -172,6 +172,7 @@ async function offlinePage(req, cache) {
   const paths = keys.map((k) => new URL(k.url).pathname);
   const links = [];
   if (paths.includes("/dashboard")) links.push(["/dashboard", t.dashboard]);
+  if (paths.includes("/mushaf")) links.push(["/mushaf", "Mushaf"]);
   if (paths.includes("/offline")) links.push(["/offline", t.offline]);
   paths
     .map((p) => /^\/quran\/(\d+)$/.exec(p))

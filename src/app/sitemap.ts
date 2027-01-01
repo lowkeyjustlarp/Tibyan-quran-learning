@@ -5,5 +5,5 @@ import { siteUrl } from "@/lib/server/siteUrl";
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
   const surahs = Array.from({ length: 114 }, (_, i) => `/quran/${i + 1}`);
-  return ["/", "/about", "/privacy", "/contact", "/quran", ...surahs].map((p) => ({ url: `${base}${p}` }));
+  return ["/", "/about", "/privacy", "/contact", "/quran", "/mushaf", ...surahs].map((p) => ({ url: `${base}${p}` }));
 }

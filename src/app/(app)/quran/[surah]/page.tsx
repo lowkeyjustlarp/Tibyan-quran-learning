@@ -14,6 +14,7 @@ import { Button, Input, LinkButton, Notice, Select, Spinner } from "@/components
 import { Icon } from "@/components/icons";
 import { useToast } from "@/components/Toast";
 import { useMessages } from "@/lib/useMessages";
+import { mushafMsgs } from "@/messages/mushaf";
 import { quranMsgs } from "@/messages/quran";
 import { DownloadSurahButton } from "@/components/offline/DownloadSurahButton";
 
@@ -24,6 +25,7 @@ export default function SurahPage({ params }: { params: Promise<{ surah: string 
   const { prefs, data, updatePrefs, toggleBookmark, logSession } = useUserData();
   const toast = useToast();
   const m = useMessages(quranMsgs);
+  const mushaf = useMessages(mushafMsgs);
   const [translation, setTranslation] = useState<TranslationId>(prefs.translation);
   const { data: surah, error, loading } = useSurah(n, translation);
   /** Changes only with the surah, not when a translation finishes loading. */
@@ -117,6 +119,9 @@ export default function SurahPage({ params }: { params: Promise<{ surah: string 
             <Button size="sm" variant="secondary" className="border-gold/40 bg-transparent text-gold hover:bg-white/5" onClick={() => setCinema(audio.index ?? 0)}>
               <Icon.Eye className="h-3.5 w-3.5" /> {m("cinema")}
             </Button>
+            <LinkButton href={`/mushaf?ayah=${surah.number}:1`} size="sm" variant="secondary" className="border-ivory/20 bg-transparent text-ivory hover:bg-white/5">
+              <Icon.Mushaf className="h-3.5 w-3.5" /> {mushaf("title")}
+            </LinkButton>
             <LinkButton href={`/memorize?surah=${surah.number}&from=1&to=${Math.min(surah.ayahCount, 5)}`} size="sm" variant="secondary" className="border-ivory/20 bg-transparent text-ivory hover:bg-white/5">
               <Icon.Brain className="h-3.5 w-3.5" /> {m("memorise")}
             </LinkButton>
