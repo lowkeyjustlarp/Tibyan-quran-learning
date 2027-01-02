@@ -116,7 +116,7 @@ export default function SurahPage({ params }: { params: Promise<{ surah: string 
             <Button variant="gold" size="sm" onClick={() => (audio.index == null ? audio.play(0) : audio.toggle())}>
               {audio.playing ? <Icon.Pause className="h-3.5 w-3.5" /> : <Icon.Play className="h-3.5 w-3.5" />} {audio.playing ? m("pause") : m("playSurah")}
             </Button>
-            <Button size="sm" variant="secondary" className="border-gold/40 bg-transparent text-gold hover:bg-white/5" onClick={() => setCinema(audio.index ?? 0)}>
+            <Button size="sm" variant="secondary" className="border-gold/40! bg-transparent text-gold! hover:bg-white/5" onClick={() => setCinema(audio.index ?? 0)}>
               <Icon.Eye className="h-3.5 w-3.5" /> {m("cinema")}
             </Button>
             <LinkButton href={`/mushaf?ayah=${surah.number}:1`} size="sm" variant="secondary" className="border-ivory/20 bg-transparent text-ivory hover:bg-white/5">
